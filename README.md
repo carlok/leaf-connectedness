@@ -9,8 +9,8 @@ and Yoshiko Wakabayashi ([arXiv:2612.38278](https://arxiv.org/abs/2612.38278)) s
 do not claim that it is the smallest. This repository looks for smaller examples and proves
 lower bounds.
 
-**Status: the smallest order is at most 20 (their example) and at least 17 (verified here).**
-A search that has not been re-checked yet also excludes orders 17 and 18. Order 19 is
+**Status: the smallest order is at most 20 (their example) and at least 18 (verified here).**
+A search that has not been re-checked yet also excludes order 18. Order 19 is
 open and being computed. No smaller example was found.
 
 ## A structure theorem
@@ -35,8 +35,8 @@ failures in [CONTROLS.md](CONTROLS.md).
 | No example of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
 | No example H ∨ K₂ with H of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
 | An example of order < 20 contains a spanning x–y path plus disjoint cycles | proof in PROOFS.md (Theorem 3.1), not peer reviewed |
-| No example of order 12 to 16 | Theorem 3.1 and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify |
-| No example of order 17 or 18 | the same search; independent re-check not finished, so not verified |
+| No example of order 12 to 17 | Theorem 3.1 and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify |
+| No example of order 18 | the same search; independent re-check not finished, so not verified |
 | Order 19 | open |
 
 ## Layout
