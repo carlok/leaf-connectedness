@@ -1,0 +1,9 @@
+SUM mode=h n=9 total=19701 passed=19701 hard=159 found=0 unleafable=2:32,9:127
+SUM mode=h n=9 total=24755 passed=24755 hard=1065 found=0 unleafable=3:955,4:80,9:30
+SUM mode=h n=9 total=36090 passed=36090 hard=148 found=0 unleafable=2:136,4:12
+SUM mode=h n=9 total=17195 passed=17195 hard=1 found=0 unleafable=3:1
+SUM mode=h n=9 total=18602 passed=18602 hard=0 found=0 unleafable=
+SUM mode=h n=9 total=10786 passed=10786 hard=0 found=0 unleafable=
+SUM mode=h n=9 total=15408 passed=15408 hard=82 found=0 unleafable=2:82
+SUM mode=h n=9 total=21180 passed=21180 hard=0 found=0 unleafable=
+SUM mode=h n=9 total=30349 passed=30349 hard=0 found=0 unleafable=

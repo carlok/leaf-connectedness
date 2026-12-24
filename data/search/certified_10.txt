@@ -1,0 +1,10 @@
+shape=2,3,5 n=10 S=9 D=840 H=840 C=996 N=0 B=15 N_cut=0 N_search=0 proof_bytes=16552 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=2,4,4 n=10 S=9 D=840 H=640 C=696 N=24 B=16 N_cut=4 N_search=0 proof_bytes=15822 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=2,8 n=10 S=9 D=840 H=912 C=0 N=12 B=22 N_cut=2 N_search=0 proof_bytes=15680 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=3,3,4 n=10 S=10 D=840 H=864 C=632 N=0 B=18 N_cut=0 N_search=0 proof_bytes=17040 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=3,7 n=10 S=10 D=840 H=1148 C=0 N=0 B=25 N_cut=0 N_search=0 proof_bytes=16263 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=4,3,3 n=10 S=10 D=840 H=1080 C=696 N=0 B=22 N_cut=0 N_search=0 proof_bytes=17100 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=4,6 n=10 S=10 D=840 H=1140 C=60 N=72 B=32 N_cut=7 N_search=0 proof_bytes=16882 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=5,5 n=10 S=10 D=840 H=1200 C=165 N=8 B=30 N_cut=3 N_search=0 proof_bytes=19593 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=6,4 n=10 S=10 D=840 H=1052 C=236 N=8 B=30 N_cut=3 N_search=0 proof_bytes=18674 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=7,3 n=10 S=10 D=840 H=1200 C=405 N=3 B=23 N_cut=2 N_search=0 proof_bytes=18374 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED

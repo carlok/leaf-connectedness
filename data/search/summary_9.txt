@@ -1,0 +1,7 @@
+shape=2,3,4 n=9 iters=1 clauses S/D/H/C/N/B=[8, 504, 384, 344, 0, 13] solver=0.0s time=0.0s exempt=false UNSAT
+shape=2,7 n=9 iters=1 clauses S/D/H/C/N/B=[8, 504, 504, 0, 0, 19] solver=0.0s time=0.0s exempt=false UNSAT
+shape=3,3,3 n=9 iters=1 clauses S/D/H/C/N/B=[9, 504, 504, 282, 0, 15] solver=0.0s time=0.0s exempt=false UNSAT
+shape=3,6 n=9 iters=1 clauses S/D/H/C/N/B=[9, 504, 528, 0, 0, 21] solver=0.0s time=0.0s exempt=false UNSAT
+shape=4,5 n=9 iters=2 clauses S/D/H/C/N/B=[9, 504, 580, 40, 40, 26] solver=0.0s time=0.0s exempt=false UNSAT
+shape=5,4 n=9 iters=2 clauses S/D/H/C/N/B=[9, 504, 492, 82, 7, 23] solver=0.0s time=0.0s exempt=false UNSAT
+shape=6,3 n=9 iters=1 clauses S/D/H/C/N/B=[9, 504, 582, 162, 0, 21] solver=0.0s time=0.0s exempt=false UNSAT

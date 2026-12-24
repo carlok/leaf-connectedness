@@ -1,0 +1,9 @@
+SUM mode=g n=7 total=7 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=3 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=11 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=1 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=5 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=1 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=7 total=1 passed=1 hard=0 found=0 unleafable=
+SUM mode=g n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=g n=0 total=0 passed=0 hard=0 found=0 unleafable=

@@ -1,0 +1,9 @@
+SUM mode=g n=9 total=1802 passed=19 hard=1 found=0 unleafable=
+SUM mode=g n=9 total=1806 passed=19 hard=0 found=0 unleafable=
+SUM mode=g n=9 total=1062 passed=12 hard=3 found=0 unleafable=
+SUM mode=g n=9 total=2003 passed=20 hard=1 found=0 unleafable=
+SUM mode=g n=9 total=2163 passed=17 hard=0 found=0 unleafable=
+SUM mode=g n=9 total=899 passed=11 hard=0 found=0 unleafable=
+SUM mode=g n=9 total=1694 passed=14 hard=2 found=0 unleafable=
+SUM mode=g n=9 total=2361 passed=23 hard=1 found=0 unleafable=
+SUM mode=g n=9 total=1681 passed=25 hard=0 found=0 unleafable=

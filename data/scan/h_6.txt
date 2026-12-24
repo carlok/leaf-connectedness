@@ -1,0 +1,9 @@
+SUM mode=h n=6 total=27 passed=27 hard=2 found=0 unleafable=2:2
+SUM mode=h n=6 total=21 passed=21 hard=0 found=0 unleafable=
+SUM mode=h n=6 total=7 passed=7 hard=0 found=0 unleafable=
+SUM mode=h n=6 total=1 passed=1 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=

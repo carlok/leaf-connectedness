@@ -1,0 +1,9 @@
+SUM mode=h n=5 total=10 passed=10 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=
+SUM mode=h n=0 total=0 passed=0 hard=0 found=0 unleafable=

@@ -1,0 +1,7 @@
+shape=2,3,4 n=9 S=8 D=504 H=384 C=344 N=0 B=13 N_cut=0 N_search=0 proof_bytes=7905 clauses_s=0.0 solve_s=0.1 drat_s=0.0 VERIFIED
+shape=2,7 n=9 S=8 D=504 H=504 C=0 N=0 B=19 N_cut=0 N_search=0 proof_bytes=7581 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=3,3,3 n=9 S=9 D=504 H=504 C=282 N=0 B=15 N_cut=0 N_search=0 proof_bytes=8345 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=3,6 n=9 S=9 D=504 H=528 C=0 N=0 B=21 N_cut=0 N_search=0 proof_bytes=8111 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=4,5 n=9 S=9 D=504 H=580 C=40 N=40 B=26 N_cut=6 N_search=0 proof_bytes=8544 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=5,4 n=9 S=9 D=504 H=492 C=82 N=7 B=23 N_cut=3 N_search=0 proof_bytes=8765 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
+shape=6,3 n=9 S=9 D=504 H=582 C=162 N=0 B=21 N_cut=0 N_search=0 proof_bytes=8541 clauses_s=0.0 solve_s=0.0 drat_s=0.0 VERIFIED
