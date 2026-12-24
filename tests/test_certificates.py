@@ -33,6 +33,31 @@ def test_every_shape_unsat_and_certified(n, tmp_path):
         assert certify.certify(tmp_path, name(s)).endswith("VERIFIED")
 
 
+def test_split_proof_is_certified(tmp_path):
+    """A tiny conflict limit forces many pieces; the result is the same."""
+    assert cegar((8, 4), tmp_path) == ["UNSAT"]
+    line = certify.certify(tmp_path, "8,4", limit=200)
+    assert line.endswith("VERIFIED") and int(line.split("pieces=")[1].split()[0]) > 3
+
+
+def test_cover_check():
+    good = [(1, 2), (1, -2), (-1, 3), (-1, -3)]
+    assert certify.covers([()]) and certify.covers(good)
+    assert not certify.covers([]) and not certify.covers(good[:3])
+    assert not certify.covers([*good[:3], good[2]])  # shares add up, but one is repeated
+    assert not certify.covers([(1,), (2,)])
+    assert not certify.covers([(1, 1), (1, -1), (-1,)])
+
+
+def test_missing_clauses_are_noticed(tmp_path):
+    """Without the H clauses the problem has solutions, so nothing can be certified."""
+    cegar((8, 4), tmp_path)
+    f = tmp_path / "8_4.cls"
+    f.write_text("".join(x for x in f.read_text().splitlines(True) if not x.startswith("H")))
+    with pytest.raises(AssertionError, match="cadical returned 10"):
+        certify.certify(tmp_path, "8,4")
+
+
 def test_shapes_are_all_partitions():
     # independent count: multisets of cycle lengths >= 3 with total n - a, a >= 2
     def parts(t, least):

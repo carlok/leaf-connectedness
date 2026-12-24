@@ -17,11 +17,11 @@ the two join vertices, has no Hamiltonian path. No smaller example was found.
 | 7, 8 | both checkers on all graphs | 1,044 and 12,346 | 0 | verified |
 | 9 to 11 | enumeration, minimum degree ≥ 4 | 15,471; 1,249,972; 187,095,836 | 0 | counts equal to OEIS A380127; also excluded by the search below |
 | 12 to 16 | skeleton search | 19, 25, 34, 44, 57 shapes | 0 | verified: clauses re-derived, DRAT proofs checked |
-| 17 | skeleton search | 74 shapes | 0 | all UNSAT; re-check not finished |
-| 18, 19 | skeleton search | 95 and 120 shapes | | open |
+| 17, 18 | skeleton search | 74 and 95 shapes | 0 | all UNSAT; re-check not finished |
+| 19 | skeleton search | 120 shapes | | open |
 
-So the smallest order is between 17 and 20. If order 17 is confirmed it is at least 18, and
-if 18 and 19 are also excluded it is exactly 20.
+So the smallest order is between 17 and 20. If orders 17 and 18 are confirmed it is at least 19, and
+if 19 is also excluded it is exactly 20.
 
 **How the search works.** Theorem 3.1 in PROOFS.md: if G has P(3), and x, y have no Hamiltonian path
 between them, then either n ≥ 20 or G has a spanning subgraph made of an x–y path and disjoint
@@ -73,6 +73,7 @@ dratify 0.1.11 (f241cb4).
 | H of order 11 | `./scan.sh hmax 11 180 9` | about 1 min |
 | search, order 16 | `./cegar.sh 16 9 100` | 180 s of CPU |
 | search, order 17 | `./cegar.sh 17 8 3000` | 1,476 s of CPU, 4 min 22 s elapsed |
+| search, order 18 | `./cegar.sh 18 8 100000` | 18,638 s (sum over shapes), 52 min elapsed |
 
 Logs are in `data/search/`: one line per shape with iterations, clause counts and verdict, and one
 line per certificate. The clause files and proofs are too large to commit; `make search`
