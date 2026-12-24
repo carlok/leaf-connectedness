@@ -13,6 +13,17 @@ lower bounds.
 A search that has not been re-checked yet also excludes order 17. Orders 18 and 19 are
 open and being computed. No smaller example was found.
 
+## A structure theorem
+
+> Let G be 3-leaf-connected, and let x and y be two vertices with no Hamiltonian path between
+> them. If G has fewer than 20 vertices, then G has a spanning subgraph that consists of
+> an x–y path and at least one cycle, all disjoint.
+
+So below 20 vertices, counting degrees can never be the reason why the Hamiltonian path is missing. The bound is
+sharp: the 20-vertex example has no such subgraph. The proof uses Tutte's f-factor
+theorem and no computer ([PROOFS.md](PROOFS.md), Theorem 3.1). It has not been peer reviewed. The
+lower bounds from order 12 up rest on it.
+
 Details are in [REPORT.md](REPORT.md), proofs in [PROOFS.md](PROOFS.md), checks and
 failures in [CONTROLS.md](CONTROLS.md).
 
