@@ -1,0 +1,6 @@
+# The runs in REPORT.md used cdclkit 0.2.2 and dratify 0.1.11 at these commits.
+# cdclkit-native 0.2.2 is not on PyPI, so it is built from the native/ folder.
+dratify @ git+https://github.com/carlok/dratify@f241cb4
+cdclkit @ git+https://github.com/carlok/cdclkit@d1943bb
+cdclkit-native @ git+https://github.com/carlok/cdclkit@d1943bb#subdirectory=native
+pytest==9.2.0

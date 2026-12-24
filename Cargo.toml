@@ -1,0 +1,25 @@
+[package]
+name = "leaf-connectedness"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Small graphs that are 3-leaf-connected but not Hamilton-connected"
+
+[lib]
+name = "leafconn"
+
+[dependencies]
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[features]
+# `cegar` links the CaDiCaL C library (see build.rs)
+sat = []
+
+[[bin]]
+name = "cegar"
+required-features = ["sat"]

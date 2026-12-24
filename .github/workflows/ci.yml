@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # rustup picks up the toolchain pinned in rust-toolchain.toml
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - uses: astral-sh/setup-uv@v6
+      - run: make nauty
+      # the SAT part needs the CaDiCaL library and is not run here
+      - run: uv run --no-project --with pytest==9.2.0 python -m pytest -q tests/test_checkers.py

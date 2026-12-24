@@ -1,0 +1,14 @@
+leaf-connectedness
+Copyright 2026 Carlo Perassi
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The question, the definitions, Proposition A.2 and the 20-vertex example (data/paper.g6,
+rebuilt here from its description) are due to
+  Gabriel de Azevedo, Lucas Colucci and Yoshiko Wakabayashi,
+  "On the non-downward monotonicity of k-leaf-connectedness and related results",
+  arXiv:2612.38278v1 (23 December 2026).
+No file of theirs is redistributed.
+
+Not redistributed, downloaded or linked at build time: nauty (B. D. McKay and
+A. Piperno), CaDiCaL (A. Biere and others), cdclkit and dratify (C. Perassi).
