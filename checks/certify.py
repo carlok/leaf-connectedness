@@ -13,7 +13,7 @@
       is the witness triple. Shown by a vertex cut if the triple lies in a set S whose
       removal leaves too many components, else by an exhaustive search written
       separately from the Rust one.
-usage: certify.py [--jobs J] OUTDIR SHAPE [SHAPE ...]
+usage: certify.py [--jobs J] [--limit L] OUTDIR SHAPE [SHAPE ...]
 """
 from __future__ import annotations
 
@@ -249,7 +249,7 @@ def piece(shape, file, outdir, cube, limit):
     def write(path, cs):
         path.write_text(f"p cnf {n * (n - 1) // 2} {len(cs)}\n" + "".join(c + " 0\n" for c in cs))
 
-    with tempfile.TemporaryDirectory(dir=outdir) as tmp:
+    with tempfile.TemporaryDirectory(dir=outdir, suffix=".noindex") as tmp:
         cnf, lrat, core, drat = (Path(tmp) / x for x in ("f.cnf", "f.lrat", "core", "f.drat"))
         write(cnf, clauses)
         cmd = ["cadical", "-q", "--no-binary", "--lrat", "--factor=0", "-c", str(limit), str(cnf), str(lrat)]
@@ -316,9 +316,10 @@ def certify(outdir, shape, pool=None, limit=LIMIT):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--limit", type=int, default=LIMIT, help="conflicts before a piece is split")
     ap.add_argument("outdir")
     ap.add_argument("shapes", nargs="+")
     a = ap.parse_args()
     pool = ProcessPoolExecutor(a.jobs) if a.jobs > 1 else None
     for s in a.shapes:
-        print(certify(a.outdir, s, pool), flush=True)
+        print(certify(a.outdir, s, pool, a.limit), flush=True)
