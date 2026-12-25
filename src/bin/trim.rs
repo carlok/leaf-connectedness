@@ -1,9 +1,10 @@
-//! Shorten a CaDiCaL LRAT proof. usage: trim CLAUSES LRAT CORE DRAT
+//! Shorten a CaDiCaL LRAT proof and cut it into segments.
+//! usage: trim CLAUSES LRAT LEMMAS SEGMENTS SIZE
 //!
-//! CLAUSES is the number of input clauses (ids 1..=CLAUSES). Keeps only the lemmas the
-//! empty clause depends on. CORE gets the ids of the input clauses used, DRAT the kept
-//! lemmas, with every clause deleted right after its last use. Nothing here is trusted:
-//! dratify checks DRAT against the CORE clauses.
+//! CLAUSES is the number of input clauses (ids 1..=CLAUSES). LEMMAS gets, in order, the
+//! lemmas the empty clause depends on. SEGMENTS gets one line per SIZE lemmas: the ids of the
+//! input clauses and of the earlier lemmas (numbered from 0 in LEMMAS) that the segment uses.
+//! Nothing here is trusted: dratify checks every segment from those clauses.
 use std::collections::HashMap;
 use std::io::{BufRead, BufWriter, Write};
 
@@ -37,43 +38,41 @@ fn main() {
         ends.push((lits.len(), hints.len()));
     }
     let k = ends.len() - 1;
-    // last[c] = 1 + index of the last kept lemma that uses clause c, 0 if unused
-    let mut last = vec![0u32; m + k];
-    last[m + k - 1] = k as u32;
+    let mut keep = vec![false; k];
+    keep[k - 1] = true;
     for i in (0..k).rev() {
-        if last[m + i] > 0 {
-            for &h in &hints[ends[i].1..ends[i + 1].1] {
-                last[h as usize] = last[h as usize].max(i as u32 + 1);
+        if keep[i] {
+            for &h in hints[ends[i].1..ends[i + 1].1].iter().filter(|&&h| h as usize >= m) {
+                keep[h as usize - m] = true;
             }
         }
     }
-    let mut core = BufWriter::new(std::fs::File::create(&args[3]).unwrap());
-    let mut used = 0;
-    for c in (0..m).filter(|&c| last[c] > 0) {
-        writeln!(core, "{}", c + 1).unwrap();
-        used += 1;
+    let kept: Vec<usize> = (0..k).filter(|&i| keep[i]).collect();
+    let mut number = vec![0u32; k];
+    for (j, &i) in kept.iter().enumerate() {
+        number[i] = j as u32;
     }
-    let mut out = BufWriter::new(std::fs::File::create(&args[4]).unwrap());
-    let mut kept = 0;
-    for i in (0..k).filter(|&i| last[m + i] > 0) {
+    let mut out = BufWriter::new(std::fs::File::create(&args[3]).unwrap());
+    for &i in &kept {
         for l in &lits[ends[i].0..ends[i + 1].0] {
             write!(out, "{l} ").unwrap();
         }
         writeln!(out, "0").unwrap();
-        kept += 1;
-        let mut done: Vec<u32> = hints[ends[i].1..ends[i + 1].1].iter().copied().filter(|&h| last[h as usize] == i as u32 + 1).collect();
-        done.sort_unstable();
-        done.dedup();
-        for h in done.into_iter().filter(|&h| h as usize >= m) {
-            let j = h as usize - m;
-            if ends[j + 1].0 - ends[j].0 > 1 {
-                write!(out, "d ").unwrap();
-                for l in &lits[ends[j].0..ends[j + 1].0] {
-                    write!(out, "{l} ").unwrap();
-                }
-                writeln!(out, "0").unwrap();
-            }
-        }
     }
-    println!("core {used}/{m} lemmas {kept}/{k}");
+    let mut out = BufWriter::new(std::fs::File::create(&args[4]).unwrap());
+    let size: usize = args[5].parse().unwrap();
+    for (s, seg) in kept.chunks(size).enumerate() {
+        let start = (s * size) as u32;
+        let mut used: Vec<u32> = seg.iter().flat_map(|&i| &hints[ends[i].1..ends[i + 1].1]).copied().collect();
+        used.sort_unstable();
+        used.dedup();
+        for &h in used.iter().filter(|&&h| (h as usize) < m) {
+            write!(out, "{} ", h + 1).unwrap();
+        }
+        write!(out, "|").unwrap();
+        for j in used.iter().filter(|&&h| h as usize >= m).map(|&h| number[h as usize - m]).filter(|&j| j < start) {
+            write!(out, " {j}").unwrap();
+        }
+        writeln!(out).unwrap();
+    }
 }

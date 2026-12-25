@@ -3,9 +3,9 @@
 set -eu
 cd "$(dirname "$0")"
 N=$1 J=$2; D=runs/final/$N; touch "$D/certified.txt"
-# largest clause files first
+# slowest searches first; split once for each doubling beyond 100 s of search
 left=$(python3 checks/shapes.py "$N" | while read -r s; do
-  grep -q "^shape=$s .*VERIFIED$" "$D/certified.txt" || echo "$(wc -c < "$D/$(echo "$s" | tr , _).cls") $s"
-done | sort -rn | awk '{print $2}')
+  grep -q "^shape=$s .*VERIFIED$" "$D/certified.txt" || echo "$(sed -n "s/^shape=$s .* time=\([0-9.]*\)s.*/\1/p" "$D/summary.txt") $s"
+done | sort -rn | awk '{d = 0; for (t = $1; t > 100; t /= 2) d++; print $2 ":" d}')
 [ -z "$left" ] || .venv/bin/python checks/certify.py --jobs "$J" "$D" $left >> "$D/certified.txt"
 echo "n=$N shapes=$(python3 checks/shapes.py "$N" | wc -l | tr -d ' ') verified=$(grep -c 'VERIFIED$' "$D/certified.txt")"

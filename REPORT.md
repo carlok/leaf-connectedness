@@ -73,7 +73,7 @@ dratify 0.1.11 (f241cb4).
 | search, order 17 | `./cegar.sh 17 8 3000` | 1,476 s of CPU, 4 min 22 s elapsed |
 | search, order 18 | `./cegar.sh 18 8 100000` | 18,638 s (sum over shapes), 52 min elapsed |
 | re-check, order 17 | `./certify.sh 17 3` | 40 min elapsed, beside other runs |
-| search, order 19 | `./cegar.sh 19 8 1000000` | about 15 h elapsed, beside the order 18 re-check |
+| search, order 19 | `./cegar.sh 19 8 1000000` | about 15 h elapsed, beside the order 18 re-check; the logged times of 10,9 and 9,10 include a pause of 14 h |
 | re-check, order 18 | `./certify.sh 18 3` | about 15 h elapsed, beside the order 19 search |
 
 Logs are in `data/search/`: one line per shape with iterations, clause counts and verdict, and one

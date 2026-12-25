@@ -2,8 +2,10 @@
 
 1. CaDiCaL solves the clause set again and writes an LRAT proof. If it needs more than LIMIT
    conflicts, the problem is split on a variable and both halves are treated the same way.
-2. trim (Rust) keeps only the lemmas and input clauses that a proof uses. It is not trusted:
-3. dratify checks every trimmed proof, from the used input clauses and the assumed literals.
+2. trim (Rust) keeps only the lemmas a proof uses and cuts it into segments, each with the list
+   of clauses it uses. It is not trusted:
+3. dratify checks every lemma of every segment, from input clauses, the assumed literals and
+   lemmas of earlier segments only.
 4. The assumptions of the pieces are checked to cover every assignment.
 5. Every input clause used in some piece is re-derived from its witness, without the Rust code:
    S  is a skeleton edge or 01;  D  says "v has a neighbour in this (n-4)-set";
@@ -13,7 +15,9 @@
       is the witness triple. Shown by a vertex cut if the triple lies in a set S whose
       removal leaves too many components, else by an exhaustive search written
       separately from the Rust one.
-usage: certify.py [--jobs J] [--limit L] OUTDIR SHAPE [SHAPE ...]
+usage: certify.py [--jobs J] [--limit L] OUTDIR SHAPE[:DEPTH] ...
+
+DEPTH splits a shape known to be hard that many times before a serious attempt.
 """
 from __future__ import annotations
 
@@ -23,13 +27,15 @@ import subprocess
 import tempfile
 import time
 from collections import Counter
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parent.parent / "target/release"
-LIMIT = 100_000  # conflicts before a piece is split
+LIMIT = 3_000_000  # conflicts before a piece is split
+SEGMENT = 1000  # lemmas per segment of a proof
+TOKEN = 10_000  # conflicts for a piece that is going to be split anyway
 
 
 def setup(shape):
@@ -234,39 +240,64 @@ def automorphisms(n, path, cycles):
     return group
 
 
-def piece(shape, file, outdir, cube, limit):
-    """Refute the clauses together with the literals of `cube`. Returns the variable to split
-    on if that takes too long, else the lines used, the lemmas and bytes of the checked proof."""
+def literals(line):
+    """DIMACS text to dratify's internal literals (2v-2 for v, 2v-1 for -v)."""
+    return tuple(2 * x - 2 if x > 0 else -2 * x - 1 for x in map(int, line.split()) if x)
+
+
+def check_segments(nv, clauses, lemmas, segments, size=SEGMENT):
+    """The lemmas refute the clauses. Segment s holds lemmas s*size, s*size+1, ...; dratify
+    shows that each follows by unit propagation (no RAT) from the input clauses and the
+    earlier lemmas listed for the segment and from the lemmas before it in the segment.
+    By induction every lemma follows from the input clauses. The last one is empty.
+    Returns the input clauses used."""
     import cdclkit_native  # noqa: F401  (registers the compiled DRAT checker)
     import cdclkit  # noqa: F401
-    from dratify import check_proof, parse_dimacs_file
+    from dratify import CNF, check_proof
 
+    if len(segments) != -(-len(lemmas) // size) or not lemmas or lemmas[-1] != ():
+        raise AssertionError("segments or the empty clause are missing")
+    used = set()
+    for s, line in enumerate(segments):
+        start = s * size
+        left, right = line.split("|")
+        inputs, earlier = [int(x) - 1 for x in left.split()], [int(x) for x in right.split()]
+        if not all(0 <= x < len(clauses) for x in inputs) or not all(0 <= x < start for x in earlier):
+            raise AssertionError(f"segment {s} assumes something not yet proved")
+        used.update(inputs)
+        steps = lemmas[start : start + size]
+        f = CNF()
+        f.nvars, f.clauses = nv, [literals(clauses[x]) for x in inputs] + [lemmas[x] for x in earlier]
+        r = check_proof(f, [("a", c) for c in steps], check_rat=False)
+        refuted = r.ok and r.reached_empty
+        every_step = r.failed_step == -1 and r.rup_steps == r.steps == len(steps) and r.rat_steps == 0
+        if not (refuted or (every_step and start + size < len(lemmas))):
+            raise AssertionError(f"segment {s}: proof rejected: {r}")
+    return used
+
+
+def piece(shape, file, outdir, cube, limit):
+    """Refute the clauses together with the literals of `cube`. Returns the variable to split
+    on if that takes too long, else the lines used and the number of lemmas checked."""
     n = sum(map(int, shape.split(",")))
     clauses = [line.split(" : ")[1] for line in read(file)]
-    m = len(clauses)
+    m, nv = len(clauses), n * (n - 1) // 2
     clauses += map(str, cube)
-
-    def write(path, cs):
-        path.write_text(f"p cnf {n * (n - 1) // 2} {len(cs)}\n" + "".join(c + " 0\n" for c in cs))
-
     with tempfile.TemporaryDirectory(dir=outdir, suffix=".noindex") as tmp:
-        cnf, lrat, core, drat = (Path(tmp) / x for x in ("f.cnf", "f.lrat", "core", "f.drat"))
-        write(cnf, clauses)
+        cnf, lrat, lem, seg = (Path(tmp) / x for x in ("f.cnf", "f.lrat", "lemmas", "segments"))
+        cnf.write_text(f"p cnf {nv} {len(clauses)}\n" + "".join(c + " 0\n" for c in clauses))
         cmd = ["cadical", "-q", "--no-binary", "--lrat", "--factor=0", "-c", str(limit), str(cnf), str(lrat)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL)
         if r.returncode == 0:
             return int(subprocess.run([BIN / "split", cnf], capture_output=True, text=True, check=True).stdout), None
         if r.returncode != 20:
             raise AssertionError(f"{shape} {cube}: cadical returned {r.returncode}")
-        subprocess.run([BIN / "trim", str(len(clauses)), lrat, core, drat], capture_output=True, check=True)
+        subprocess.run([BIN / "trim", str(len(clauses)), lrat, lem, seg, str(SEGMENT)], check=True)
         lrat.unlink()
-        used = [int(x) - 1 for x in core.read_text().split()]
-        write(cnf, [clauses[i] for i in used])
-        proof = drat.read_text()
-        res = check_proof(parse_dimacs_file(str(cnf)), proof)
-    if not (res.ok and res.reached_empty):
-        raise AssertionError(f"{shape} {cube}: proof rejected: {res}")
-    return None, ([i for i in used if i < m], len(proof))
+        with open(lem) as f:
+            lemmas = [literals(x) for x in f]
+        used = check_segments(nv, clauses, lemmas, seg.read_text().splitlines())
+    return None, (sorted(i for i in used if i < m), len(lemmas))
 
 
 def covers(cubes):
@@ -278,7 +309,8 @@ def covers(cubes):
     return apart and clean and sum(Fraction(1, 2 ** len(c)) for c in cubes) == 1
 
 
-def certify(outdir, shape, pool=None, limit=LIMIT):
+def certify(outdir, shape, pool=None, limit=LIMIT, depth=0):
+    """`depth`: pieces with fewer assumptions than this get only a token attempt."""
     t0 = time.time()
     file = str(Path(outdir) / f"{shape.replace(',', '_')}.cls")
     todo, leaves, used, size = [()], [], set(), 0
@@ -295,13 +327,14 @@ def certify(outdir, shape, pool=None, limit=LIMIT):
     if pool is None:
         while todo:
             cube = todo.pop()
-            record(cube, *piece(shape, file, outdir, cube, limit))
+            record(cube, *piece(shape, file, outdir, cube, limit if len(cube) >= depth else TOKEN))
     else:
         running = {}
         while todo or running:
             while todo:
                 cube = todo.pop()
-                running[pool.submit(piece, shape, file, outdir, cube, limit)] = cube
+                n_max = limit if len(cube) >= depth else TOKEN
+                running[pool.submit(piece, shape, file, outdir, cube, n_max)] = cube
             for f in wait(running, return_when=FIRST_COMPLETED).done:
                 record(running.pop(f), *f.result())
     if not covers(leaves):
@@ -310,7 +343,7 @@ def certify(outdir, shape, pool=None, limit=LIMIT):
     count, cuts, searched = check_clauses(shape, file, sorted(used), pool)
     tags = " ".join(f"{t}={count[t]}" for t in "SDHCNB")
     return (f"shape={shape} n={sum(map(int, shape.split(',')))} {tags} N_cut={cuts} N_search={searched} pieces={len(leaves)} "
-            f"proof_bytes={size} proofs_s={t1 - t0:.1f} clauses_s={time.time() - t1:.1f} VERIFIED")
+            f"lemmas={size} proofs_s={t1 - t0:.1f} clauses_s={time.time() - t1:.1f} VERIFIED")
 
 
 if __name__ == "__main__":
@@ -320,6 +353,15 @@ if __name__ == "__main__":
     ap.add_argument("outdir")
     ap.add_argument("shapes", nargs="+")
     a = ap.parse_args()
-    pool = ProcessPoolExecutor(a.jobs) if a.jobs > 1 else None
-    for s in a.shapes:
-        print(certify(a.outdir, s, pool, a.limit), flush=True)
+    todo = [(s + ":0").split(":")[:2] for s in a.shapes]
+    if a.jobs == 1:
+        for s, d in todo:
+            print(certify(a.outdir, s, None, a.limit, int(d)), flush=True)
+    else:
+        # a few shapes at a time, so that the last pieces of one do not leave workers idle
+        with ProcessPoolExecutor(a.jobs) as pool, ThreadPoolExecutor(3) as threads:
+            runs = [threads.submit(certify, a.outdir, s, pool, a.limit, int(d)) for s, d in todo]
+            for r in as_completed(runs):
+                print(r.result() if not r.exception() else f"FAILED {r.exception()!r}", flush=True)
+            if any(r.exception() for r in runs):
+                raise SystemExit(1)

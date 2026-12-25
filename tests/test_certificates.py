@@ -40,6 +40,28 @@ def test_split_proof_is_certified(tmp_path):
     assert line.endswith("VERIFIED") and int(line.split("pieces=")[1].split()[0]) > 3
 
 
+def test_segments_are_checked():
+    """x1..x3 with all eight sign patterns, refuted by six lemmas and the empty clause."""
+    cl = [f"{a} {b} {c}" for a in (1, -1) for b in (2, -2) for c in (3, -3)]
+    lem = [certify.literals(x) for x in ("1 2", "1 -2", "-1 2", "-1 -2", "1", "-1", "")]
+    seg = ["1 2|", "3 4|", "5 6|", "7 8|", "| 0 1", "| 2 3", "| 4 5"]
+    assert certify.check_segments(3, cl, lem, seg, 1) == set(range(8))
+    two = ["1 2 3 4|", "5 6 7 8|", "| 0 1 2 3", "| 4 5"]
+    assert certify.check_segments(3, cl, lem, two, 2) == set(range(8))
+
+    def bad(cl=cl, lem=lem, seg=seg):
+        with pytest.raises(AssertionError):
+            certify.check_segments(3, cl, lem, seg, 1)
+
+    bad(seg=["1|", *seg[1:]])  # too few clauses for the lemma
+    bad(seg=["| 0", *seg[1:]])  # a lemma that assumes itself
+    bad(seg=["| 4", *seg[1:]])  # or a later one
+    bad(seg=seg[:-1])  # a segment left out
+    bad(lem=lem[:-1], seg=seg[:-1])  # no empty clause
+    bad(lem=[certify.literals("1"), *lem[1:]])  # a wrong lemma
+    bad(cl=["1 2 3", "1 2 3", *cl[2:]])  # a changed input clause
+
+
 def test_cover_check():
     good = [(1, 2), (1, -2), (-1, 3), (-1, -3)]
     assert certify.covers([()]) and certify.covers(good)
