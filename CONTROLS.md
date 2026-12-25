@@ -45,7 +45,8 @@ Generated with geng (nauty 2.9.3) and compared with OEIS on 2026-12-24.
   lemmas, each with a list of the clauses it uses. It is not trusted: dratify checks every remaining lemma
   by unit propagation (RAT steps are switched off), from input clauses and lemmas of earlier segments
   only, so by induction each one follows from the input. The last lemma must be the empty clause. On the hardest
-  shape of order 17 this takes 16 s, against 476 s for the same proof in one go.
+  shape of order 17 this takes about 16 s (estimated from 12 or more of its 1572 segments), against 476 s
+  for the same proof in one go.
 - Three versions of the certifier wrote the logs: whole proofs for orders 9 to 16, pieces with whole
   proofs for 17 and 18, pieces with segments for 19.
 - Symmetry breaking and lazily added clauses are justified in PROOFS.md, section 4. The symmetry
