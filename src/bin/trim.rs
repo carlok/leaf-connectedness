@@ -5,74 +5,121 @@
 //! lemmas the empty clause depends on. SEGMENTS gets one line per SIZE lemmas: the ids of the
 //! input clauses and of the earlier lemmas (numbered from 0 in LEMMAS) that the segment uses.
 //! Nothing here is trusted: dratify checks every segment from those clauses.
-use std::collections::HashMap;
-use std::io::{BufRead, BufWriter, Write};
+//! The proof stays on disk, so it may be larger than memory.
+use std::fs::File;
+use std::io::{BufRead, BufReader, BufWriter, Write};
+use std::os::unix::fs::FileExt;
+
+const BLOCK: u64 = 1 << 26;
+const NONE: u32 = u32::MAX;
+
+/// The hints of a line "id lits 0 hints 0".
+fn hints(line: &str) -> impl Iterator<Item = usize> + '_ {
+    let rest = line.split_ascii_whitespace().skip(1).skip_while(|&x| x != "0").skip(1);
+    // a negative hint would be a RAT step; run CaDiCaL with --factor=0
+    rest.take_while(|&x| x != "0").map(|h| h.parse().expect("RAT step"))
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let m: usize = args[1].parse().unwrap();
-    let mut ids: HashMap<u64, u32> = HashMap::new(); // lemma id -> index
-    let (mut lits, mut hints): (Vec<i16>, Vec<u32>) = (vec![], vec![]);
-    let mut ends: Vec<(usize, usize)> = vec![(0, 0)];
-    let mut file = std::io::BufReader::with_capacity(1 << 20, std::fs::File::open(&args[2]).unwrap());
-    let mut line = String::new();
-    let mut empty = false;
-    while !empty {
+    let file = File::open(&args[2]).unwrap();
+    let reader = || BufReader::with_capacity(1 << 20, File::open(&args[2]).unwrap());
+
+    // Pass 1: where each lemma starts, and the lemma index of each id.
+    let mut start: Vec<u64> = vec![];
+    let mut index: Vec<u32> = vec![]; // by id - m - 1
+    let (mut at, mut line, mut r) = (0u64, String::new(), reader());
+    let k = loop {
         line.clear();
-        assert!(file.read_line(&mut line).unwrap() > 0, "no empty clause");
+        let len = r.read_line(&mut line).unwrap() as u64;
+        assert!(len > 0 && line.ends_with('\n'), "no empty clause");
         let mut it = line.split_ascii_whitespace();
-        let id: u64 = it.next().unwrap().parse().unwrap();
-        let mut it = it.peekable();
-        if it.peek() == Some(&"d") {
-            continue;
+        let id: usize = it.next().unwrap().parse().unwrap();
+        let first = it.next().unwrap();
+        if first != "d" {
+            index.resize(id - m, NONE);
+            index[id - m - 1] = start.len() as u32;
+            start.push(at);
         }
-        let start = lits.len();
-        lits.extend(it.by_ref().take_while(|&x| x != "0").map(|x| x.parse::<i16>().unwrap()));
-        empty = lits.len() == start;
-        for h in it.take_while(|&x| x != "0") {
-            // a negative hint would be a RAT step; run CaDiCaL with --factor=0
-            let h: u64 = h.parse().expect("RAT step");
-            hints.push(if h <= m as u64 { h as u32 - 1 } else { m as u32 + ids[&h] });
+        at += len;
+        if first == "0" {
+            break start.len();
         }
-        ids.insert(id, ends.len() as u32 - 1);
-        ends.push((lits.len(), hints.len()));
-    }
-    let k = ends.len() - 1;
+    };
+    start.push(at);
+    let lemma = |h: usize| {
+        let i = index[h - m - 1];
+        assert!(i != NONE, "unknown hint");
+        i as usize
+    };
+
+    // Pass 2, backwards: which lemmas are needed.
     let mut keep = vec![false; k];
     keep[k - 1] = true;
-    for i in (0..k).rev() {
-        if keep[i] {
-            for &h in hints[ends[i].1..ends[i + 1].1].iter().filter(|&&h| h as usize >= m) {
-                keep[h as usize - m] = true;
+    let mut hi = k;
+    let mut buf = vec![];
+    while hi > 0 {
+        let mut lo = hi - 1;
+        while lo > 0 && start[hi] - start[lo - 1] <= BLOCK {
+            lo -= 1;
+        }
+        buf.resize((start[hi] - start[lo]) as usize, 0);
+        file.read_exact_at(&mut buf, start[lo]).unwrap();
+        for i in (lo..hi).rev() {
+            if keep[i] {
+                let text = &buf[(start[i] - start[lo]) as usize..(start[i + 1] - start[lo]) as usize];
+                // deletion lines may follow; the lemma is the first line
+                let end = text.iter().position(|&b| b == b'\n').unwrap();
+                for h in hints(std::str::from_utf8(&text[..end]).unwrap()).filter(|&h| h > m) {
+                    keep[lemma(h)] = true;
+                }
             }
         }
+        hi = lo;
     }
-    let kept: Vec<usize> = (0..k).filter(|&i| keep[i]).collect();
-    let mut number = vec![0u32; k];
-    for (j, &i) in kept.iter().enumerate() {
-        number[i] = j as u32;
+    let mut number = vec![NONE; k];
+    let mut kept = 0;
+    for i in (0..k).filter(|&i| keep[i]) {
+        number[i] = kept;
+        kept += 1;
     }
-    let mut out = BufWriter::new(std::fs::File::create(&args[3]).unwrap());
-    for &i in &kept {
-        for l in &lits[ends[i].0..ends[i + 1].0] {
-            write!(out, "{l} ").unwrap();
+
+    // Pass 3: write the needed lemmas and what each segment uses.
+    let mut out = BufWriter::with_capacity(1 << 20, File::create(&args[3]).unwrap());
+    let mut seg = BufWriter::with_capacity(1 << 20, File::create(&args[4]).unwrap());
+    let size: u32 = args[5].parse().unwrap();
+    let mut used: Vec<usize> = vec![];
+    let mut r = reader();
+    let mut i = 0;
+    while i < k {
+        line.clear();
+        r.read_line(&mut line).unwrap();
+        if line.split_ascii_whitespace().nth(1) == Some("d") {
+            continue;
         }
-        writeln!(out, "0").unwrap();
-    }
-    let mut out = BufWriter::new(std::fs::File::create(&args[4]).unwrap());
-    let size: usize = args[5].parse().unwrap();
-    for (s, seg) in kept.chunks(size).enumerate() {
-        let start = (s * size) as u32;
-        let mut used: Vec<u32> = seg.iter().flat_map(|&i| &hints[ends[i].1..ends[i + 1].1]).copied().collect();
-        used.sort_unstable();
-        used.dedup();
-        for &h in used.iter().filter(|&&h| (h as usize) < m) {
-            write!(out, "{} ", h + 1).unwrap();
+        if keep[i] {
+            for l in line.split_ascii_whitespace().skip(1).take_while(|&x| x != "0") {
+                write!(out, "{l} ").unwrap();
+            }
+            writeln!(out, "0").unwrap();
+            used.extend(hints(&line));
+            let j = number[i];
+            if (j + 1) % size == 0 || i + 1 == k {
+                let first = j / size * size;
+                used.sort_unstable();
+                used.dedup();
+                for h in used.iter().filter(|&&h| h <= m) {
+                    write!(seg, "{h} ").unwrap();
+                }
+                write!(seg, "|").unwrap();
+                for j in used.iter().filter(|&&h| h > m).map(|&h| number[lemma(h)]).filter(|&j| j < first) {
+                    write!(seg, " {j}").unwrap();
+                }
+                writeln!(seg).unwrap();
+                used.clear();
+            }
         }
-        write!(out, "|").unwrap();
-        for j in used.iter().filter(|&&h| h as usize >= m).map(|&h| number[h as usize - m]).filter(|&j| j < start) {
-            write!(out, " {j}").unwrap();
-        }
-        writeln!(out).unwrap();
+        i += 1;
     }
 }

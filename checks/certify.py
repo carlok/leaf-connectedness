@@ -22,10 +22,15 @@ DEPTH splits a shape known to be hard that many times before a serious attempt.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
+import json
+import mmap
 import subprocess
+import sys
 import tempfile
 import time
+from array import array
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
 from fractions import Fraction
@@ -33,7 +38,7 @@ from functools import lru_cache
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parent.parent / "target/release"
-LIMIT = 3_000_000  # conflicts before a piece is split
+LIMIT = 0  # conflicts before a piece is split; 0: never
 SEGMENT = 1000  # lemmas per segment of a proof
 TOKEN = 10_000  # conflicts for a piece that is going to be split anyway
 
@@ -245,6 +250,26 @@ def literals(line):
     return tuple(2 * x - 2 if x > 0 else -2 * x - 1 for x in map(int, line.split()) if x)
 
 
+class Lemmas:
+    """The lines of a file as clauses, parsed when asked for: it can be larger than memory."""
+
+    def __init__(self, path):
+        self.at = array("Q", [0])
+        with open(path, "rb") as f:
+            for line in f:
+                self.at.append(self.at[-1] + len(line))
+            self.data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+
+    def __len__(self):
+        return len(self.at) - 1
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [self[j] for j in range(*i.indices(len(self)))]
+        i = range(len(self))[i]
+        return literals(self.data[self.at[i] : self.at[i + 1]])
+
+
 def check_segments(nv, clauses, lemmas, segments, size=SEGMENT):
     """The lemmas refute the clauses. Segment s holds lemmas s*size, s*size+1, ...; dratify
     shows that each follows by unit propagation (no RAT) from the input clauses and the
@@ -255,9 +280,9 @@ def check_segments(nv, clauses, lemmas, segments, size=SEGMENT):
     import cdclkit  # noqa: F401
     from dratify import CNF, check_proof
 
-    if len(segments) != -(-len(lemmas) // size) or not lemmas or lemmas[-1] != ():
-        raise AssertionError("segments or the empty clause are missing")
-    used = set()
+    if not len(lemmas) or lemmas[-1] != ():
+        raise AssertionError("the empty clause is missing")
+    used, s = set(), -1
     for s, line in enumerate(segments):
         start = s * size
         left, right = line.split("|")
@@ -273,6 +298,8 @@ def check_segments(nv, clauses, lemmas, segments, size=SEGMENT):
         every_step = r.failed_step == -1 and r.rup_steps == r.steps == len(steps) and r.rat_steps == 0
         if not (refuted or (every_step and start + size < len(lemmas))):
             raise AssertionError(f"segment {s}: proof rejected: {r}")
+    if s + 1 != -(-len(lemmas) // size):
+        raise AssertionError("a segment is missing")
     return used
 
 
@@ -280,24 +307,41 @@ def piece(shape, file, outdir, cube, limit):
     """Refute the clauses together with the literals of `cube`. Returns the variable to split
     on if that takes too long, else the lines used and the number of lemmas checked."""
     n = sum(map(int, shape.split(",")))
-    clauses = [line.split(" : ")[1] for line in read(file)]
+    t0, lines = time.time(), read(file)
+    # a finished piece is saved with a hash of the clause file, so a restart can skip it
+    save = Path(outdir) / "pieces" / shape / ("_".join(map(str, cube)) or "all")
+    digest = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    if save.exists() and (old := json.loads(save.read_text()))["clauses"] == digest:
+        return None, (old["used"], old["lemmas"])
+    clauses = [line.split(" : ")[1] for line in lines]
+    del lines
+    read.cache_clear()  # the file can be 400 MB
     m, nv = len(clauses), n * (n - 1) // 2
     clauses += map(str, cube)
     with tempfile.TemporaryDirectory(dir=outdir, suffix=".noindex") as tmp:
         cnf, lrat, lem, seg = (Path(tmp) / x for x in ("f.cnf", "f.lrat", "lemmas", "segments"))
         cnf.write_text(f"p cnf {nv} {len(clauses)}\n" + "".join(c + " 0\n" for c in clauses))
-        cmd = ["cadical", "-q", "--no-binary", "--lrat", "--factor=0", "-c", str(limit), str(cnf), str(lrat)]
+        cmd = ["cadical", "-q", "--no-binary", "--lrat", "--factor=0", *(["-c", str(limit)] if limit else []), str(cnf), str(lrat)]
         r = subprocess.run(cmd, stdout=subprocess.DEVNULL)
+        t1 = time.time()
         if r.returncode == 0:
             return int(subprocess.run([BIN / "split", cnf], capture_output=True, text=True, check=True).stdout), None
         if r.returncode != 20:
             raise AssertionError(f"{shape} {cube}: cadical returned {r.returncode}")
         subprocess.run([BIN / "trim", str(len(clauses)), lrat, lem, seg, str(SEGMENT)], check=True)
+        size = lrat.stat().st_size
         lrat.unlink()
-        with open(lem) as f:
-            lemmas = [literals(x) for x in f]
-        used = check_segments(nv, clauses, lemmas, seg.read_text().splitlines())
-    return None, (sorted(i for i in used if i < m), len(lemmas))
+        t2, lemmas = time.time(), Lemmas(lem)
+        with open(seg) as f:
+            used = sorted(i for i in check_segments(nv, clauses, lemmas, f) if i < m)
+    t3 = time.time()
+    print(f"{time.strftime('%H:%M')} {shape} {cube} lemmas={len(lemmas)} lrat_MB={size >> 20} solve={t1 - t0:.0f} "
+          f"trim={t2 - t1:.0f} check={t3 - t2:.0f}", file=sys.stderr, flush=True)
+    save.parent.mkdir(parents=True, exist_ok=True)
+    part = save.with_suffix(".part")
+    part.write_text(json.dumps({"clauses": digest, "used": used, "lemmas": len(lemmas)}))
+    part.rename(save)
+    return None, (used, len(lemmas))
 
 
 def covers(cubes):
@@ -358,8 +402,8 @@ if __name__ == "__main__":
         for s, d in todo:
             print(certify(a.outdir, s, None, a.limit, int(d)), flush=True)
     else:
-        # a few shapes at a time, so that the last pieces of one do not leave workers idle
-        with ProcessPoolExecutor(a.jobs) as pool, ThreadPoolExecutor(3) as threads:
+        # several shapes at a time, so that the last pieces of one do not leave workers idle
+        with ProcessPoolExecutor(a.jobs) as pool, ThreadPoolExecutor(a.jobs) as threads:
             runs = [threads.submit(certify, a.outdir, s, pool, a.limit, int(d)) for s, d in todo]
             for r in as_completed(runs):
                 print(r.result() if not r.exception() else f"FAILED {r.exception()!r}", flush=True)

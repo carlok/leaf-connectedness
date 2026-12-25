@@ -62,6 +62,23 @@ def test_segments_are_checked():
     bad(cl=["1 2 3", "1 2 3", *cl[2:]])  # a changed input clause
 
 
+def test_lemma_file(tmp_path):
+    f = tmp_path / "lemmas"
+    f.write_text("1 -2 0\n3 0\n0\n")
+    x = certify.Lemmas(f)
+    assert len(x) == 3 and x[0] == (0, 3) and x[-1] == () and x[1:5] == [(4,), ()]
+
+
+def test_saved_piece_is_tied_to_its_clauses(tmp_path):
+    cegar((8, 4), tmp_path)
+    assert certify.certify(tmp_path, "8,4").endswith("VERIFIED")
+    f = tmp_path / "8_4.cls"
+    f.write_text("".join(x for x in f.read_text().splitlines(True) if not x.startswith("H")))
+    certify.read.cache_clear()
+    with pytest.raises(AssertionError, match="cadical returned 10"):
+        certify.certify(tmp_path, "8,4")
+
+
 def test_cover_check():
     good = [(1, 2), (1, -2), (-1, 3), (-1, -3)]
     assert certify.covers([()]) and certify.covers(good)
