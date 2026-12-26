@@ -1,7 +1,11 @@
 # Report
 
 *Example* means a graph with P(3) (3-leaf-connected) and without P(2) (Hamilton-connected).
-State of 2026-12-24. "Verified" is used only where two independent checks agree.
+State of 2026-12-26. "Verified" is used only where two independent checks agree.
+
+**The smallest order of an example is 20.** The upper bound is the paper's graph. The lower bound rests on
+Theorem 3.1 in PROOFS.md, which is not peer reviewed, and on a computer search whose clauses and
+proofs were checked by separate programs.
 
 ## Upper bound: 20
 
@@ -9,17 +13,17 @@ The graph of de Azevedo, Colucci and Wakabayashi (arXiv:2612.38278, Appendix A),
 18 vertices, is `data/paper.g6`. Both checkers confirm P(3), and that exactly one pair of vertices,
 the two join vertices, has no Hamiltonian path. No smaller example was found.
 
-## Lower bound for all graphs: 19 verified
+## Lower bound for all graphs: 20
 
 | order | method | graphs or shapes | examples | status |
 |---|---|---|---|---|
 | ≤ 6 | the paper: P(3) implies P(2) when n ≤ 6 | | 0 | cited |
 | 7, 8 | both checkers on all graphs | 1,044 and 12,346 | 0 | verified |
 | 9 to 11 | enumeration, minimum degree ≥ 4 | 15,471; 1,249,972; 187,095,836 | 0 | counts equal to OEIS A380127; also excluded by the search below |
-| 12 to 18 | skeleton search | 19, 25, 34, 44, 57, 74, 95 shapes | 0 | verified: clauses re-derived, DRAT proofs checked |
-| 19 | skeleton search | 120 shapes | 0 | all UNSAT; re-check not finished |
+| 12 to 19 | skeleton search | 19, 25, 34, 44, 57, 74, 95, 120 shapes | 0 | verified: clauses re-derived, DRAT proofs checked |
 
-So the smallest order is 19 or 20. If the re-check confirms order 19 it is exactly 20.
+So no graph of order 19 or less is an example. For order 19 the re-check covered 41,751,503 clauses
+and 764,651,282 lemmas, in 153 pieces.
 
 **How the search works.** Theorem 3.1 in PROOFS.md: if G has P(3), and x, y have no Hamiltonian path
 between them, then either n ≥ 20 or G has a spanning subgraph made of an x–y path and disjoint
@@ -75,6 +79,7 @@ dratify 0.1.11 (f241cb4).
 | re-check, order 17 | `./certify.sh 17 3` | 40 min elapsed, beside other runs |
 | search, order 19 | `./cegar.sh 19 8 1000000` | about 15 h elapsed, beside the order 18 re-check; the logged times of 10,9 and 9,10 include a pause of 14 h |
 | re-check, order 18 | `./certify.sh 18 3` | about 15 h elapsed, beside the order 19 search |
+| re-check, order 19 | `./certify.sh 19 9` | 17 h 16 min elapsed; 120 h of solving and 8 h of proof checking, summed over pieces; largest proof 18 GB; 10,9 and 9,10 were not split, as their logged times include the pause |
 
 Logs are in `data/search/`: one line per shape with iterations, clause counts and verdict, and one
 line per certificate. The clause files and proofs are too large to commit; `make search`

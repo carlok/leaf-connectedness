@@ -6,12 +6,11 @@ A graph is *k-leaf-connected* if every set of k vertices is exactly the leaf set
 spanning tree. For k = 2 this is Hamilton-connectedness. Gabriel de Azevedo, Lucas Colucci
 and Yoshiko Wakabayashi ([arXiv:2612.38278](https://arxiv.org/abs/2612.38278)) showed that
 3-leaf-connected does not imply Hamilton-connected, with an example on 20 vertices. They
-do not claim that it is the smallest. This repository looks for smaller examples and proves
-lower bounds.
+do not claim that it is the smallest. This repository shows that it is.
 
-**Status: the smallest order is at most 20 (their example) and at least 19 (verified here).**
-A search that has not been re-checked yet also excludes order 19. If the re-check confirms it,
-the answer is exactly 20. No smaller example was found.
+**Answer: 20.** At most 20 is their example. At least 20 is shown here, by a theorem
+proved by hand and a computer search with checked proofs. The theorem has not been peer reviewed,
+and the lower bound depends on it.
 
 ## A structure theorem
 
@@ -35,8 +34,7 @@ failures in [CONTROLS.md](CONTROLS.md).
 | No example of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
 | No example H ∨ K₂ with H of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
 | An example of order < 20 contains a spanning x–y path plus disjoint cycles | proof in PROOFS.md (Theorem 3.1), not peer reviewed |
-| No example of order 12 to 18 | Theorem 3.1 and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify |
-| No example of order 19 | the same search; independent re-check not finished, so not verified |
+| No example of order 12 to 19 | Theorem 3.1 and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify |
 
 ## Layout
 
