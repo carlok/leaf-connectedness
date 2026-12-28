@@ -156,7 +156,8 @@ theorem exists_obstruction {k : ℕ} (hk : 3 ≤ k) (h : LeafConnected G k) (hn 
         (if Odd (∑ u ∈ cs c, (coverDeg x y u + nb G u T)) then 1 else 0) + 2 * m c := by
     intro L hL hxL hyL
     obtain ⟨R, hR, b, hb1, hb2, hb3⟩ := h.exists_tree hxy hL hxL hyL
-    obtain ⟨m, r, h1, h2⟩ := main_identity hR hST hb1 hb2
+    obtain ⟨m, r, h1, h2⟩ := main_identity hR hST hb1
+    rw [hb2, ← two_mul] at h1
     exact ⟨R, hR, b, hb3, m, r, h1, h2⟩
   -- Step 1: `S` contains at most `k - 3` vertices other than `x` and `y`
   have hS'k : #S' + 3 ≤ k := by
@@ -418,13 +419,13 @@ theorem of_card_eq (h : Obstruction G S T) (hV : Fintype.card V = 10 * #S) :
     exact (sum_eq_sum_iff_of_le (h.le_one c)).1 h10
 
 /-- The counting argument against covers and trees: no spanning subgraph `R` has the degrees of a cover
-between `x ∈ S` and `y ∈ S`, except that the vertices of `L ⊆ S` have one edge less and that there are `#L`
-edge ends too many elsewhere. -/
+between `x ∈ S` and `y ∈ S`, except that the vertices of `L ⊆ S` have one edge less and that there are at most
+`#L` edge ends too many elsewhere. -/
 theorem no_subgraph (h : Obstruction G S T) {x y : V} (hxy : x ≠ y) (hx : x ∈ S) (hy : y ∈ S)
     {R : SimpleGraph V} (hR : R ≤ G) {b : V → ℕ} {L : Finset V} (hLS : L ⊆ S)
-    (hb : ∀ u, nb R u univ + (if u ∈ L then 1 else 0) = coverDeg x y u + b u) (hbL : ∑ u, b u = #L) :
+    (hb : ∀ u, nb R u univ + (if u ∈ L then 1 else 0) = coverDeg x y u + b u) (hbL : ∑ u, b u ≤ #L) :
     False := by
-  obtain ⟨m, r, h1, -⟩ := main_identity hR h.disjoint hb hbL
+  obtain ⟨m, r, h1, -⟩ := main_identity hR h.disjoint hb
   have h2 := sum_coverDeg hxy S
   rw [ite_eq_left hx, ite_eq_left hy] at h2
   have hne : ∀ u, u ∉ S → coverDeg x y u = 2 := fun u hu ↦
@@ -473,7 +474,7 @@ theorem exists_leaf (h : Obstruction G S T) (hn : 2 ≤ Fintype.card V) {R : Sim
   obtain ⟨h2, h3, -⟩ := tree_excess hR1 hn hxy (L := (X.erase x).erase y) (by simp) (by simp)
     (fun v ↦ by rw [hL]; exact hX1 v)
   exact h.no_subgraph hxy (hXS x hx) (hXS y hy) hR
-    (((erase_subset _ _).trans (erase_subset _ _)).trans hXS) h2 h3
+    (((erase_subset _ _).trans (erase_subset _ _)).trans hXS) h2 h3.le
 
 /-- A graph with an obstruction is not `l`-leaf-connected for any `l ≤ #S`. -/
 theorem not_leafConnected (h : Obstruction G S T) (hn : 2 ≤ Fintype.card V) {l : ℕ} (hl : l ≤ #S) :

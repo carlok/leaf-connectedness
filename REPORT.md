@@ -53,6 +53,8 @@ Theorem 3.1 holds for every k ≥ 3 with 10(k−1) in place of 20. In detail (PR
   known: they are spanning subgraphs of the graphs that come from the connected cubic multigraphs without a bridge on 2(k−1)
   vertices. There are 2 of these multigraphs for k = 3 and 5 for k = 4 (`checks/multigraphs.py`).
 - If a graph with P(k) has a pair without a cover, it has P(l) for no l with 2 ≤ l < k.
+- Below 10(k−1) vertices, the degree conditions for a spanning tree with a given leaf set of size l can be met for every l with
+  2 ≤ l < k (Theorem 3.7).
 
 **Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? The theorem only covers graphs with a
 pair that has no cover. For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.

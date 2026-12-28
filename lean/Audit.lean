@@ -24,6 +24,9 @@ import LeafConnectedness
 #print axioms LeafConnectedness.least_order_without_cover
 #print axioms LeafConnectedness.exists_leafConnected_only
 #print axioms LeafConnectedness.exists_not_hamiltonConnected
+#print axioms LeafConnectedness.LeafConnected.exists_leaf_degrees
+#print axioms LeafConnectedness.Obstruction.not_hasLeafDegrees
+#print axioms LeafConnectedness.exists_graph_without_leaf_degrees
 #print axioms LeafConnectedness.LeafConnected.extremal_iff
 #print axioms LeafConnectedness.hamiltonConnected_iff
 #print axioms LeafConnectedness.hasCover_iff

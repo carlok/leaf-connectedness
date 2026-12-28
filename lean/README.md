@@ -32,6 +32,7 @@ n is the number of vertices.
 | Two vertices have no cover if and only if there is an obstruction | `LeafConnected.not_hasCover_iff` |
 | If two vertices have no cover, the graph is not l-leaf-connected for any l < k | `LeafConnected.not_leafConnected_of_not_hasCover` |
 | Connected cubic multigraphs without a bridge give graphs that attain the bound | `inflate_extremal` |
+| With k+2 ≤ n < 10(k−1) and 2 ≤ l < k, every set L of l vertices has a spanning subgraph with at most n−1 edges, degree 1 on L and at least 2 elsewhere; for n = 10(k−1) this can fail for every l at once | `LeafConnected.exists_leaf_degrees`, `Obstruction.not_hasLeafDegrees`, `exists_graph_without_leaf_degrees` |
 | With n = 10(k−1), some two vertices have no cover if and only if the graph is a spanning subgraph of one of these | `LeafConnected.extremal_iff` |
 | There is a graph on 10(k−1) vertices that is k-leaf-connected and not l-leaf-connected for any l < k; in particular it is not Hamilton-connected | `exists_leafConnected_only`, `exists_not_hamiltonConnected` |
 | **Results of de Azevedo, Colucci and Wakabayashi** | |
@@ -57,7 +58,7 @@ are unsatisfiable for every shape.
 | `Cover` | covers as explicit paths and cycles, and as degrees |
 | `Rooted`, `Cone` | spanning trees given by parents; adding vertices adjacent to everything |
 | `Cubic`, `Extremal` | inflated cubic multigraphs and their spanning trees; the obstruction, a ring for every size, K₄ |
-| `General`, `Classification` | the theorems for all k ≥ 3; all graphs that attain the bound |
+| `General`, `Degrees`, `Classification` | the theorems for all k ≥ 3; leaf sets of any size below k; all graphs that attain the bound |
 | `Search`, `Clauses`, `Small`, `Main` | completeness of the search (PROOFS.md, Section 4); the clauses; orders up to 6; the answer for k = 3 |
 | `TwoExamples`, `Weak`, `Statements` | two examples on 20 vertices; weak leaf-connectedness and traceability; the statements in Mathlib's terms |
 | `FFactor/` | Tutte's f-factor theorem, by Juan Pablo Traverso Gianini |

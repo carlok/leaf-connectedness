@@ -26,6 +26,9 @@ missing: there is always a path together with cycles. The proof uses Tutte's f-f
   is the graph of the paper; the ring with two double edges gives the second example.
 - **There are no others.** Every k-leaf-connected graph on 10(k−1) vertices with such a pair x, y is a spanning subgraph of one of these.
 - **They fail completely.** If a k-leaf-connected graph has such a pair x, y, then it is not l-leaf-connected for any l with 2 ≤ l < k.
+- **More leaves.** With fewer than 10(k−1) vertices, G also has, for every set L of l vertices with 2 ≤ l < k, a spanning subgraph with
+  the degrees of a tree with leaf set L: at most n−1 edges, degree 1 on L, and at least 2 elsewhere. So counting degrees is
+  never the reason why G is not l-leaf-connected.
 
 Proofs are in [PROOFS.md](PROOFS.md), results in [REPORT.md](REPORT.md), checks and
 failures in [CONTROLS.md](CONTROLS.md), and the Lean files in [lean/](lean/).

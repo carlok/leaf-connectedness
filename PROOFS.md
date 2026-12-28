@@ -90,14 +90,14 @@ Theorem 3.1 follows from 3.3 and 3.4.
 ### An identity
 
 Let f(x) = f(y) = 1 and f(v) = 2 otherwise, and f(A) = Σ_{v∈A} f(v). Let R be a spanning subgraph, L a
-set of vertices, and b: V → ℕ a function with Σ_v b(v) = |L| and
+set of vertices, and b: V → ℕ a function with
 
   d_R(v) + [v ∈ L] = f(v) + b(v) for all v.
 
 Let S, T be disjoint. A component C is *odd* if f(C) + e(C,T) is odd, and q_f is the number of odd components.
 Then there are integers m_C ≥ 0, one for each component, and r ≥ 0 with
 
-  (1) f(S) + D + 2|L| = f(T) + q_f + 2(Σ_C m_C + r + |S∩L|),
+  (1) f(S) + D + |L| + b(V) = f(T) + q_f + 2(Σ_C m_C + r + |S∩L|),
   (2) e_R(C,S) + u(C,T) + |C∩L| + b(C) = [C is odd] + 2m_C for every component C,
 
 where e_R counts edges of R and u counts edges of G that are not in R. [`main_identity`]
@@ -107,12 +107,13 @@ of (2) has the parity of f(C) + e(C,T), which defines m_C. Adding up degrees in 
 
   d_R(S) − d_R(T) + D = 2e_R(S) + 2u(T) + Σ_C (e_R(C,S) + u(C,T)).
 
-Insert d_R = f + b − [· ∈ L] and (2), and use Σ b = |L|. This gives (1) with r = e_R(S) + u(T) + b(T). ∎
+Insert d_R = f + b − [· ∈ L] and (2). This gives (1) with r = e_R(S) + u(T) + b(T). ∎
 
 There are two uses. A cover is a spanning subgraph with degrees f, so (1) holds for it with L = ∅ and b = 0.
 (Conversely, a spanning subgraph with degrees f is a cover: x and y are its only odd vertices, so they lie
 in one component, a path.) And let R be a spanning tree with leaf set {x,y} ∪ L, where x, y ∉ L. Then (1)
-holds with b(v) = d_R(v) − 2 for inner vertices and b(v) = 0 for leaves, since the numbers d_R(v) − 2 add up to −2.
+holds with b(v) = d_R(v) − 2 for inner vertices and b(v) = 0 for leaves. The numbers d_R(v) − 2 add up to −2, so
+b(V) = |L|, and the left side of (1) is f(S) + D + 2|L|.
 
 ### Proof of Theorem 3.3
 
@@ -161,6 +162,26 @@ have P(l) for any 2 ≤ l ≤ |S|.* [`Obstruction.exists_leaf`]
 
 **Corollary 3.6.** *Let k ≥ 3, let G have P(k), and let (G,x,y) have no cover for some x ≠ y. Then G does not have
 P(l) for any 2 ≤ l < k.* [`LeafConnected.not_leafConnected_of_not_hasCover`]
+
+### More leaves
+
+A spanning tree with leaf set L has n−1 edges, degree 1 at the vertices of L, and degree at least 2 at all others.
+
+**Theorem 3.7.** *Let k ≥ 3, let G have P(k) and k+2 ≤ n < 10(k−1), and let L be a set of l vertices, 2 ≤ l < k. Then
+G has a spanning subgraph with at most n−1 edges, with degree 1 at the vertices of L and degree at least 2 at all others.*
+[`LeafConnected.exists_leaf_degrees`]
+
+So below 10(k−1) vertices, counting degrees is never the reason why a graph with P(k) does not have P(l). (For n = k+1 the
+graph is complete.) With 10(k−1) vertices it can be the reason, for all l at once: if (S,T) is an obstruction, there is no such subgraph for any
+L ⊆ S with |L| ≥ 2. [`Obstruction.not_hasLeafDegrees`, `exists_graph_without_leaf_degrees`]
+
+*Proof.* A cover of two vertices x, y ∈ L is such a subgraph for {x,y}. Let F be one for a set L′, let z ∉ L′, and let
+|L′| ≤ k−2. We change F into one for L′ ∪ {z}. While z has more than one neighbour in F, remove an edge zu. If u ∉ L′ and u
+still has two edges, that is all. Otherwise u has at most one edge left. In G it has at least k+1 neighbours, and at
+most k−1 of them are in L′ ∪ {z}. So it has a neighbour w outside L′ ∪ {z} with uw not in F. Add uw.
+
+Now let (S,T) be an obstruction, and F such a subgraph for L ⊆ S. Let x, y ∈ L, let L₀ be the rest of L, and b(v) = d_F(v) − 2
+outside L and 0 on L. As F has at most n−1 edges, b(V) ≤ |L₀|. So (1) gives f(S) + D ≥ f(T) + q, against (d). ∎
 
 ## 4. Search by skeleton
 

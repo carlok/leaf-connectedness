@@ -149,14 +149,13 @@ theorem sum_ite_mem_finset (A L : Finset V) :
     ∑ u ∈ A, (if u ∈ L then 1 else 0) = #(A ∩ L) := by
   rw [← card_filter, filter_mem_eq_inter]
 
-/-- **The main identity.** The degrees of `R` are `f` with `1` subtracted on `L` and `b` added, and `b` has
-the same sum as `L`. Then, up to twice a number that is at least `b(T) + |S ∩ L|`, the difference of the
-two sides of Tutte's criterion for `f` is `2 |L|`. The number `m c` is the part that belongs to the
-component `c`. -/
+/-- **The main identity.** The degrees of `R` are `f` with `1` subtracted on `L` and `b` added. Then, up to
+twice a number that is at least `b(T) + |S ∩ L|`, the difference of the two sides of Tutte's criterion for
+`f` is `|L| + ∑ b`. The number `m c` is the part that belongs to the component `c`. -/
 theorem main_identity (hR : R ≤ G) (hST : Disjoint S T) {f b : V → ℕ} {L : Finset V}
-    (hf : ∀ u, nb R u univ + (if u ∈ L then 1 else 0) = f u + b u) (hb : ∑ u, b u = #L) :
+    (hf : ∀ u, nb R u univ + (if u ∈ L then 1 else 0) = f u + b u) :
     ∃ (m : Comp G S T → ℕ) (r : ℕ),
-      ∑ s ∈ S, f s + ∑ t ∈ T, (nb G t T + nb G t (S ∪ T)ᶜ) + 2 * #L =
+      ∑ s ∈ S, f s + ∑ t ∈ T, (nb G t T + nb G t (S ∪ T)ᶜ) + (#L + ∑ u, b u) =
         ∑ t ∈ T, f t + odd G f S T + 2 * (∑ c, m c + r + #(S ∩ L)) ∧
       ∀ c : Comp G S T, ∑ u ∈ cs c, (nb R u S + nb (G \ R) u T) + #(cs c ∩ L) + ∑ u ∈ cs c, b u =
         (if Odd (∑ u ∈ cs c, (f u + nb G u T)) then 1 else 0) + 2 * m c := by
