@@ -40,18 +40,18 @@ failures in [CONTROLS.md](CONTROLS.md), and the Lean files in [lean/](lean/).
 | The paper's 20-vertex graph is an example | proved in Lean; also verified by two independent checkers |
 | There is a second example on 20 vertices, not isomorphic to it | proved in Lean; also verified by one of the checkers |
 | The structure theorem, its sharpness, and the description of the graphs that attain the bound | proved in Lean |
-| If no graph satisfies the constraints of the search for orders 7 to 19, then the answer is 20 | proved in Lean |
-| No example of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
+| No example of order ≤ 12 | proved in Lean, whose kernel checks a certificate for each of the 58 shapes of order 7 to 12; up to order 11 also by exhaustive enumeration, graph counts equal to OEIS |
+| If no graph satisfies the constraints of the search for orders 13 to 19, then the answer is 20 | proved in Lean |
 | No example H ∨ K₂ with H of order ≤ 11 | exhaustive enumeration, graph counts equal to OEIS |
-| No example of order 12 to 19 | structure theorem and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify; not checked in Lean |
+| No example of order 13 to 19 | structure theorem and SAT; every clause re-derived by separate code, every DRAT proof checked by dratify; not checked in Lean |
 
-So one step of the answer is outside Lean: the outcome of the SAT search. In Lean it is a hypothesis (`SearchResult`),
-which is proved to be equivalent to the lower bound.
+So one step of the answer is outside Lean: the outcome of the SAT search for the orders 13 to 19. In Lean it is a hypothesis
+(`SearchResult`), which is proved to be equivalent to the lower bound.
 
 ## Layout
 
 - `src/`: Rust. `dp.rs` checker A, `bin/scan.rs` exhaustive scans, `bin/cegar.rs` the skeleton search, `bin/anneal.rs` heuristic search, `bin/shapes_true.rs` ground truth for a control
-- `checks/`: Python. `independent.py` checker B, `certify.py` re-check of the skeleton search, `known.py` the two examples on 20 vertices
+- `checks/`: Python. `independent.py` checker B, `certify.py` re-check of the skeleton search, `known.py` the two examples on 20 vertices, `lean_certificates.py` writes the certificates that Lean checks
 - `lean/`: Lean 4 with Mathlib. Its [README](lean/README.md) says which statements to read
 - `data/`: the two examples and the logs of all runs
 - `tests/`: gates

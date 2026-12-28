@@ -219,6 +219,9 @@ sound: each is true in isolation, whenever it was found.
 
 So if the clauses found for a shape are unsatisfiable, no example has a smallest cover
 of that shape; if this holds for all shapes of order n, no example has order n.
+For the orders 7 to 12 Lean's kernel has checked that they are unsatisfiable for every shape
+[`not_admissible_of_order_le_twelve`]. So up to twelve vertices it is a theorem in Lean that P(3) implies P(2)
+[`LeafConnected.hamiltonConnected_of_card_le_twelve`].
 Conversely, a satisfying assignment to which no clause can be added is an example.
 
 ## 5. The bound is attained

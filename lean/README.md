@@ -6,7 +6,7 @@ to judge.
 
 ## What to read
 
-- `LeafConnectedness/Statements.lean`: four main theorems in Mathlib's own terms, without any definition of this library.
+- `LeafConnectedness/Statements.lean`: five main theorems in Mathlib's own terms, without any definition of this library.
 - `LeafConnectedness/Defs.lean`: `LeafConnected G k` and `HamiltonConnected G`.
 - `LeafConnectedness/Cover.lean`: `IsCover` and `HasCover`, a path from x to y and disjoint cycles.
 - `LeafConnectedness/Search.lean`: `Admissible`, the constraints of the SAT search.
@@ -22,6 +22,7 @@ n is the number of vertices.
 | A 3-leaf-connected graph with n < 20 has, for any x and y without a Hamiltonian path, an x–y path and at least one cycle, all disjoint, that contain every vertex | `structure_theorem` |
 | Given `SearchResult`, 20 is the smallest order of a graph that is 3-leaf-connected and not Hamilton-connected | `smallest_order` |
 | `SearchResult` is equivalent to the lower bound | `searchResult_iff` |
+| A 3-leaf-connected graph with n ≤ 12 is Hamilton-connected, without any hypothesis | `LeafConnected.hamiltonConnected_of_card_le_twelve` |
 | An example on 5 to 19 vertices gives a graph that satisfies the constraints of the search | `exists_admissible` |
 | Each family of clauses of the search holds in such a graph | `Admissible.clause_S_path`, `Admissible.clause_S_cycle`, `Admissible.clause_S_ends`, `Admissible.clause_D`, `Admissible.clause_HC`, `Admissible.clause_B_rotate`, `Admissible.clause_B_reverse`, `Admissible.clause_N` |
 | The graph of the paper is an example; its first part is the graph in `data/paper.g6` | `paperGraph_example`, `inflate_tetra_adj` |
@@ -40,14 +41,19 @@ n is the number of vertices.
 | k-leaf-connected implies weakly (k−1)-leaf-connected (k ≥ 3), and weakly (k+1)-leaf-connected (n ≥ k+2) | `LeafConnected.weaklyLeafConnected_pred`, `LeafConnected.weaklyLeafConnected_succ` |
 | In a 3-leaf-connected graph every vertex is an end of a Hamiltonian path | `LeafConnected.homogeneouslyTraceable` |
 | A k-leaf-connected graph, k ≥ 3, has a spanning tree with at most ⌈k/2⌉ leaves; a 4-leaf-connected graph has a Hamiltonian path | `LeafConnected.exists_few_leaves`, `LeafConnected.traceable` |
-| **In Mathlib's own terms** | `exists_graph_leaf_sets`, `exists_path_and_cycles`, `exists_graph_without_path_and_cycles`, `exists_graph_twenty` |
+| **In Mathlib's own terms** | `exists_graph_leaf_sets`, `exists_path_and_cycles`, `exists_graph_without_path_and_cycles`, `exists_graph_twenty`, `exists_isHamiltonian_of_card_le_twelve` |
 
 ## The hypothesis
 
-`SearchResult` says that no graph satisfies the constraints `Admissible` for a shape of order 7 to 19. This is what the SAT
-search found and `checks/certify.py` re-checked, outside Lean. (For orders 7 and 8 it follows from the enumeration of all graphs.)
-Two links are not in Lean: that `certify.py` accepts only clauses of the families in `Clauses.lean`, and that these clauses
-are unsatisfiable for every shape.
+`SearchResult` says that no graph satisfies the constraints `Admissible` for a shape of order 13 to 19. This is what the SAT
+search found and `checks/certify.py` re-checked, outside Lean. Two links are not in Lean: that `certify.py` accepts only
+clauses of the families in `Clauses.lean`, and that these clauses are unsatisfiable for every shape.
+
+For the orders 7 to 12 both links are in Lean. `Certificates/` has a certificate for each of the 58 shapes, written by
+`checks/lean_certificates.py`: descriptions of clauses, and lemmas with hints from an LRAT proof by CaDiCaL. `check` derives every
+clause from its description and checks every lemma. `not_admissible_of_check` says that no graph satisfies the constraints
+if the result is `true`, and `mem_shapes` that no shape is missing. Lean's kernel evaluates `check`; no compiled code is trusted
+(`decide +kernel`, not `native_decide`). In these numbers the last hexadecimal digits come first: the family, then vertices and lengths.
 
 ## Files
 
@@ -60,6 +66,8 @@ are unsatisfiable for every shape.
 | `Cubic`, `Extremal` | inflated cubic multigraphs and their spanning trees; the obstruction, a ring for every size, K₄ |
 | `General`, `Degrees`, `Classification` | the theorems for all k ≥ 3; leaf sets of any size below k; all graphs that attain the bound |
 | `Search`, `Clauses`, `Small`, `Main` | completeness of the search (PROOFS.md, Section 4); the clauses; orders up to 6; the answer for k = 3 |
+| `Tough`, `ListCover`, `Sources` | clauses from short descriptions: vertex cuts, covers given by lists, and the others |
+| `Rup`, `Checker`, `Shapes`, `Certificates/`, `UpToTwelve` | unit propagation; the check of a certificate; all shapes of an order; the certificates; orders up to 12 |
 | `TwoExamples`, `Weak`, `Statements` | two examples on 20 vertices; weak leaf-connectedness and traceability; the statements in Mathlib's terms |
 | `FFactor/` | Tutte's f-factor theorem, by Juan Pablo Traverso Gianini |
 

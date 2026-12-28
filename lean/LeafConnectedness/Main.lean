@@ -1,6 +1,7 @@
 module
 
 public import LeafConnectedness.General
+public import LeafConnectedness.UpToTwelve
 
 /-!
 # The smallest order is 20
@@ -8,7 +9,7 @@ public import LeafConnectedness.General
 * `structure_theorem`: Theorem 3.1 of `PROOFS.md`, with no hypothesis beyond its own.
 * `smallest_order`: a graph that is 3-leaf-connected but not Hamilton-connected has at least 20 vertices,
   and there is one with 20. The only hypothesis is `SearchResult`, the outcome of the SAT search: no graph is
-  admissible for a shape of order 7 to 19.
+  admissible for a shape of order 13 to 19. For the orders 7 to 12 this is proved in `UpToTwelve.lean`.
 * `searchResult_iff`: this hypothesis is equivalent to the lower bound, so it asks for no more than is
   needed.
 -/
@@ -28,17 +29,17 @@ theorem structure_theorem {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGra
   obtain ⟨σ, φ, hσ⟩ := h.hasCover le_rfl hn hxy
   exact ⟨σ, φ, Nat.pos_of_ne_zero fun hk ↦ hham (hσ.isHamiltonian hk), hσ⟩
 
-/-- What the SAT search shows: for each shape of order 7 to 19 with at least one cycle, and with its
-cycles sorted by length, no graph satisfies the constraints of the search. -/
+/-- What the SAT search shows beyond order 12: for each shape of order 13 to 19 with at least one cycle, and with
+its cycles sorted by length, no graph satisfies the constraints of the search. -/
 def SearchResult : Prop :=
-  ∀ σ : Shape, 7 ≤ σ.order → σ.order ≤ 19 → 1 ≤ σ.k → Monotone σ.c →
+  ∀ σ : Shape, 13 ≤ σ.order → σ.order ≤ 19 → 1 ≤ σ.k → Monotone σ.c →
     ∀ G : SimpleGraph σ.Pos, ¬ Admissible σ G
 
 /-- Below 20 vertices, 3-leaf-connected graphs are Hamilton-connected. -/
 theorem LeafConnected.hamiltonConnected (hsat : SearchResult) {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} (h : LeafConnected G 3) (hn : Fintype.card V < 20) : HamiltonConnected G := by
-  by_cases h6 : Fintype.card V ≤ 6
-  · exact h.hamiltonConnected_of_card_le_six h6
+  by_cases h12 : Fintype.card V ≤ 12
+  · exact h.hamiltonConnected_of_card_le_twelve h12
   intro x y hxy
   by_contra hham
   obtain ⟨σ, hσ, hk, hc, G', hG'⟩ := exists_admissible h (by omega) hn hxy hham

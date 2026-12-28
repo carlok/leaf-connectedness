@@ -8,6 +8,10 @@ import LeafConnectedness
 #print axioms LeafConnectedness.searchResult_iff
 #print axioms LeafConnectedness.smallest_order
 #print axioms LeafConnectedness.paperGraph_example
+#print axioms LeafConnectedness.LeafConnected.hamiltonConnected_of_card_le_twelve
+#print axioms LeafConnectedness.not_admissible_of_order_le_twelve
+#print axioms LeafConnectedness.not_admissible_of_check
+#print axioms LeafConnectedness.mem_shapes
 #print axioms LeafConnectedness.inflate_tetra_adj
 #print axioms LeafConnectedness.two_examples
 #print axioms LeafConnectedness.LeafConnected.hasCover
@@ -47,3 +51,4 @@ import LeafConnectedness
 #print axioms LeafConnectedness.exists_path_and_cycles
 #print axioms LeafConnectedness.exists_graph_without_path_and_cycles
 #print axioms LeafConnectedness.exists_graph_twenty
+#print axioms LeafConnectedness.exists_isHamiltonian_of_card_le_twelve

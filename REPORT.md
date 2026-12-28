@@ -6,7 +6,7 @@ State of 2026-12-28. "Verified" is used only where two independent checks agree.
 **The smallest order of an example is 20.** The upper bound is the paper's graph. The lower bound rests on
 Theorem 3.1 in PROOFS.md and on a computer search whose clauses and proofs were checked by separate programs.
 The theorem, the upper bound, and the reduction of the lower bound to the outcome of the search are proved
-in Lean (`lean/`). The outcome of the search is not.
+in Lean (`lean/`). The outcome of the search is proved there for the orders up to 12, not for 13 to 19.
 
 ## Upper bound: 20
 
@@ -26,12 +26,13 @@ all pairs have a cover are not excluded; the search was not run for this order.
 | order | method | graphs or shapes | examples | status |
 |---|---|---|---|---|
 | ≤ 6 | the paper: P(3) implies P(2) when n ≤ 6 | | 0 | cited; also proved in Lean |
+| 7 to 12 | skeleton search, every certificate checked by Lean's kernel | 3, 5, 7, 10, 14, 19 shapes | 0 | proved in Lean |
 | 7, 8 | both checkers on all graphs | 1,044 and 12,346 | 0 | verified |
 | 9 to 11 | enumeration, minimum degree ≥ 4 | 15,471; 1,249,972; 187,095,836 | 0 | counts equal to OEIS A380127; also excluded by the search below |
 | 12 to 19 | skeleton search | 19, 25, 34, 44, 57, 74, 95, 120 shapes | 0 | verified: clauses re-derived, DRAT proofs checked |
 
-So no graph of order 19 or less is an example. For order 19 the re-check covered 41,751,503 clauses
-and 764,651,282 lemmas, in 153 pieces.
+So no graph of order 19 or less is an example. Up to order 12 this is a theorem in Lean, without any hypothesis. For order 19
+the re-check covered 41,751,503 clauses and 764,651,282 lemmas, in 153 pieces.
 
 **How the search works.** Theorem 3.1 in PROOFS.md: if G has P(3), and x, y have no Hamiltonian path
 between them, then either n ≥ 20 or G has a spanning subgraph made of an x–y path and disjoint
@@ -90,11 +91,17 @@ smallest order for k = 3. One thesis on maximal non-traceable graphs could not b
 
 ## Lean
 
-About 4,700 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
+About 6,800 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
 use only Lean's three standard axioms and were also checked with nanoda, which is independent of Lean's kernel. The statements to read are listed in
 [lean/README.md](lean/README.md). Some results of the paper are included: the relations between leaf-connectedness and weak
 leaf-connectedness, spanning trees with at most ⌈k/2⌉ leaves, and that graphs with P(3) are homogeneously traceable and graphs with P(4) traceable. Their proofs were
 found independently, from the statements.
+
+For the orders 7 to 12 the outcome of the search is proved, too. `checks/lean_certificates.py` writes a certificate for each of the 58
+shapes, with 8,881 clauses and 4,858 lemmas in all (650 kB). Lean derives each clause from a short description, such as a smaller cover or a
+vertex cut, and checks each lemma by unit propagation; its kernel needs about 15 seconds. The proofs for order 13 are more
+than four times as long as those for order 12, and nine of their clauses (shape 10,3) have no such description: there, a graph without
+some 3-leaf tree is not explained by a vertex cut. This was not pursued.
 
 ## Runs
 

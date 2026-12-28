@@ -66,6 +66,14 @@ theorem exists_graph_without_path_and_cycles {k : ℕ} (hk : 3 ≤ k) :
       simp [coverDeg]
     · rw [hv v h1 h2, coverDeg_of_ne h1 h2]
 
+/-- Let `G` be a graph with 4 to 12 vertices in which every set of three vertices is the leaf set of a spanning
+tree. Then any two vertices are joined by a Hamiltonian path. -/
+theorem exists_isHamiltonian_of_card_le_twelve {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    (hV : 3 < Fintype.card V) (hV' : Fintype.card V ≤ 12)
+    (h : ∀ X : Finset V, X.card = 3 → ∃ T ≤ G, T.IsTree ∧ ∀ v, v ∈ X ↔ ∃! w, T.Adj v w)
+    {x y : V} (hxy : x ≠ y) : ∃ p : G.Walk x y, p.IsHamiltonian :=
+  LeafConnected.hamiltonConnected_of_card_le_twelve ⟨hV, h⟩ hV' x y hxy
+
 /-- There is a graph on 20 vertices in which every set of three vertices is the leaf set of a spanning tree,
 and two vertices that are not joined by a Hamiltonian path. -/
 theorem exists_graph_twenty : ∃ G : SimpleGraph (Fin 20),

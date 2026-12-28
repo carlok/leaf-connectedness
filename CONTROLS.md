@@ -68,25 +68,30 @@ computed directly (`src/bin/shapes_true.rs`). They are exactly the shapes for wh
 | 9 | 15,471 | 13 | 5,4 |
 | 10 | 1,249,972 | 172 | 5,5; 6,4; 7,3 |
 
-**Cross-check.** Orders 7 to 11 are excluded twice, by enumeration and by the skeleton search.
+**Cross-check.** Orders 7 to 11 are excluded twice, by enumeration and by the skeleton search. The certificates that Lean checks for the
+orders 7 to 12 come from the same program.
 
 ## Lean
 
 Lean guarantees that the theorems follow from the axioms. What remains is whether they say the right thing.
 
-- The four theorems in `lean/LeafConnectedness/Statements.lean` use only notions of Mathlib, so no definition of this repository
+- The five theorems in `lean/LeafConnectedness/Statements.lean` use only notions of Mathlib, so no definition of this repository
   has to be trusted for them.
 - The only hypothesis of the main theorem, `SearchResult`, is proved to be equivalent to the lower bound (`searchResult_iff`). So it is
   not stronger than what is claimed.
 - The definition of a cover as an explicit path and cycles is proved to be equivalent to a condition on degrees (`hasCover_iff`), and
   "2-leaf-connected" to "Hamilton-connected" (`hamiltonConnected_iff`).
 - The constraints of the search are stated once in Lean (`Admissible`), and each family of clauses that `checks/certify.py` accepts
-  is derived from them (`Clauses.lean`). That the two agree was checked by reading `check_lines`, not by a program.
+  is derived from them (`Clauses.lean`). That the two agree was checked by reading `check_lines`, not by a program. For the orders
+  7 to 12 this does not matter: Lean derives every clause that a certificate uses from its description.
+- `checks/lean_corrupt.py` changes one digit in the certificate of the shape 5,4 at random, 200 times. Lean's kernel rejects 185 of the results.
+  In the other 15 the digit does not matter (a length that is only an upper bound, or the number of a family), and the clause
+  is the same as before.
 - The paper's graph in Lean has the 24 edges of the graph in `data/paper.g6`; `tests/test_lean.py` compares them.
 - Both graphs of order 20 that the general construction gives were checked by checkers A and B, outside Lean.
 - `sh check.sh nanoda` checks the main theorems with a second type checker. The workflow `lean-proof-guard` audits every declaration.
 
-Not covered: the SAT search for orders 7 to 19, and the enumeration.
+Not covered: the SAT search for orders 13 to 19, and the enumeration.
 
 ## Failures and corrections
 
