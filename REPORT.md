@@ -1,11 +1,12 @@
 # Report
 
 *Example* means a graph with P(3) (3-leaf-connected) and without P(2) (Hamilton-connected).
-State of 2026-12-26. "Verified" is used only where two independent checks agree.
+State of 2026-12-28. "Verified" is used only where two independent checks agree.
 
 **The smallest order of an example is 20.** The upper bound is the paper's graph. The lower bound rests on
-Theorem 3.1 in PROOFS.md, which is not peer reviewed, and on a computer search whose clauses and
-proofs were checked by separate programs.
+Theorem 3.1 in PROOFS.md and on a computer search whose clauses and proofs were checked by separate programs.
+The theorem, the upper bound, and the reduction of the lower bound to the outcome of the search are proved
+in Lean (`lean/`). The outcome of the search is not.
 
 ## Upper bound: 20
 
@@ -13,11 +14,18 @@ The graph of de Azevedo, Colucci and Wakabayashi (arXiv:2612.38278, Appendix A),
 18 vertices, is `data/paper.g6`. Both checkers confirm P(3), and that exactly one pair of vertices,
 the two join vertices, has no Hamiltonian path. No smaller example was found.
 
+There is a second example of order 20, `data/second.g6`. The paper's H comes from K₄: its edges are subdivided and its
+vertices replaced by triangles. The second H comes in the same way from the ring with two double edges, the only other
+connected cubic multigraph without a bridge on four vertices. Both checkers give the same counts for the two graphs: 61
+edges, one pair without a Hamiltonian path, no triple that fails. They are not isomorphic. Every example of order 20 in which some
+pair of vertices has no cover (Theorem 3.1) is a spanning subgraph of one of these two. Examples of order 20 in which
+all pairs have a cover are not excluded; the search was not run for this order.
+
 ## Lower bound for all graphs: 20
 
 | order | method | graphs or shapes | examples | status |
 |---|---|---|---|---|
-| ≤ 6 | the paper: P(3) implies P(2) when n ≤ 6 | | 0 | cited |
+| ≤ 6 | the paper: P(3) implies P(2) when n ≤ 6 | | 0 | cited; also proved in Lean |
 | 7, 8 | both checkers on all graphs | 1,044 and 12,346 | 0 | verified |
 | 9 to 11 | enumeration, minimum degree ≥ 4 | 15,471; 1,249,972; 187,095,836 | 0 | counts equal to OEIS A380127; also excluded by the search below |
 | 12 to 19 | skeleton search | 19, 25, 34, 44, 57, 74, 95, 120 shapes | 0 | verified: clauses re-derived, DRAT proofs checked |
@@ -34,6 +42,20 @@ a smaller skeleton, or a triple that is not a leaf set. Each run ended in UNSAT.
 
 The theorem also explains the number 20: it is the least order at which the obstruction
 used by the paper's graph can occur.
+
+## All k
+
+Theorem 3.1 holds for every k ≥ 3 with 10(k−1) in place of 20. In detail (PROOFS.md, Sections 3 and 5, all of it proved in Lean):
+
+- In a graph with P(k) and fewer than 10(k−1) vertices, any two vertices have a cover, i.e. a path between them and
+  disjoint cycles that together contain every vertex.
+- The number is best possible for every k ≥ 3. The graphs with P(k) on 10(k−1) vertices in which some pair has no cover are
+  known: they are spanning subgraphs of the graphs that come from the connected cubic multigraphs without a bridge on 2(k−1)
+  vertices. There are 2 of these multigraphs for k = 3 and 5 for k = 4 (`checks/multigraphs.py`).
+- If a graph with P(k) has a pair without a cover, it has P(l) for no l with 2 ≤ l < k.
+
+**Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? The theorem only covers graphs with a
+pair that has no cover. For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.
 
 ## Lower bound for joins H ∨ K₂
 
@@ -63,6 +85,14 @@ Closest work: J. Goedgebeur, J. Renders, G. Wiener and C. T. Zamfirescu, "Networ
 spanning trees" (arXiv:2502.10213), on *k-leaf-guaranteed* graphs. The H of Prop. A.2 are
 3-leaf-guaranteed, but the converse is not clear, and the part of that paper read here gives no
 smallest order for k = 3. One thesis on maximal non-traceable graphs could not be downloaded and was not read.
+
+## Lean
+
+About 4,700 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
+use only Lean's three standard axioms and were also checked with nanoda, which is independent of Lean's kernel. The statements to read are listed in
+[lean/README.md](lean/README.md). Some results of the paper are included: the relations between leaf-connectedness and weak
+leaf-connectedness, spanning trees with at most ⌈k/2⌉ leaves, and that graphs with P(3) are homogeneously traceable and graphs with P(4) traceable. Their proofs were
+found independently, from the statements.
 
 ## Runs
 

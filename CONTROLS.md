@@ -70,8 +70,31 @@ computed directly (`src/bin/shapes_true.rs`). They are exactly the shapes for wh
 
 **Cross-check.** Orders 7 to 11 are excluded twice, by enumeration and by the skeleton search.
 
+## Lean
+
+Lean guarantees that the theorems follow from the axioms. What remains is whether they say the right thing.
+
+- The four theorems in `lean/LeafConnectedness/Statements.lean` use only notions of Mathlib, so no definition of this repository
+  has to be trusted for them.
+- The only hypothesis of the main theorem, `SearchResult`, is proved to be equivalent to the lower bound (`searchResult_iff`). So it is
+  not stronger than what is claimed.
+- The definition of a cover as an explicit path and cycles is proved to be equivalent to a condition on degrees (`hasCover_iff`), and
+  "2-leaf-connected" to "Hamilton-connected" (`hamiltonConnected_iff`).
+- The constraints of the search are stated once in Lean (`Admissible`), and each family of clauses that `checks/certify.py` accepts
+  is derived from them (`Clauses.lean`). That the two agree was checked by reading `check_lines`, not by a program.
+- The paper's graph in Lean has the 24 edges of the graph in `data/paper.g6`; `tests/test_lean.py` compares them.
+- Both graphs of order 20 that the general construction gives were checked by checkers A and B, outside Lean.
+- `sh check.sh nanoda` checks the main theorems with a second type checker. The workflow `lean-proof-guard` audits every declaration.
+
+Not covered: the SAT search for orders 7 to 19, and the enumeration.
+
 ## Failures and corrections
 
+- README and PROOFS defined k-leaf-connected without asking for more than k vertices. Read literally, two isolated vertices are
+  then 3-leaf-connected, and the answer to the question is 2. The paper asks for at least k+1 vertices. The definition is
+  corrected. No computation was affected.
+- The first proof of Theorem 3.1 treated components with one and with two vertices separately. This is not needed: every vertex of a component
+  can be made a leaf, so it has at most one neighbour in T. The simpler proof works for every k.
 - Simulated annealing (`src/bin/anneal.rs`) first settled on graphs H with one cut vertex, which can
   never be a leaf. After a penalty for cut vertices it still missed near misses that enumeration
   finds at order 11. It found no example, and that is not evidence of anything.

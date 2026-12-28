@@ -1,5 +1,6 @@
-"""The 18-vertex H of the paper (subdivide K4, blow each original vertex up to a
-triangle) and G = H v K2, as graph6."""
+"""The two examples of order 20 that have no cover, as graph6: H and G = H v K2. Subdivide the edges of a cubic
+multigraph on four vertices and blow each vertex up to a triangle; H is the result. K4 gives the graph of the
+paper, and the ring with two double edges the second example."""
 import itertools
 
 
@@ -24,11 +25,27 @@ def paper_h():
     return len(ids), edges
 
 
+def inflate(m, multi_edges):
+    """Ports 3v, 3v+1, 3v+2 for each vertex v, in the order in which its edges are listed; then one vertex per edge."""
+    free = [3 * v for v in range(m)]
+    edges = [e for v in range(m) for e in itertools.combinations(range(3 * v, 3 * v + 3), 2)]
+    for i, ends in enumerate(multi_edges):
+        for v in ends:
+            edges.append((free[v], 3 * m + i))
+            free[v] += 1
+    assert free == [3 * v + 3 for v in range(m)]
+    return 3 * m + len(multi_edges), edges
+
+
+def ring_h():
+    return inflate(4, [(0, 1), (0, 1), (1, 2), (2, 3), (2, 3), (3, 0)])
+
+
 def join_k2(n, edges):
     return n + 2, list(edges) + [(v, w) for v in range(n) for w in (n, n + 1)] + [(n, n + 1)]
 
 
 if __name__ == "__main__":
-    n, e = paper_h()
-    print(to_g6(n, e))
-    print(to_g6(*join_k2(n, e)))
+    for n, e in (paper_h(), ring_h()):
+        print(to_g6(n, e))
+        print(to_g6(*join_k2(n, e)))

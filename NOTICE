@@ -10,5 +10,10 @@ rebuilt here from its description) are due to
   arXiv:2612.38278v1 (23 December 2026).
 No file of theirs is redistributed.
 
+lean/LeafConnectedness/FFactor/ is the Lean proof of Tutte's f-factor theorem by
+  Juan Pablo Traverso Gianini, https://github.com/jtraverso/tutte-f-factor (commit dc3bbce),
+Apache License, Version 2.0, taken from https://github.com/LeanPool/lean-pool (commit c9fd73d),
+which adapted the module names. Here only the module names in the imports are changed.
+
 Not redistributed, downloaded or linked at build time: nauty (B. D. McKay and
 A. Piperno), CaDiCaL (A. Biere and others), cdclkit and dratify (C. Perassi).

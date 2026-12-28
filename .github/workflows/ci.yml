@@ -20,4 +20,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: make nauty
       # the SAT part needs the CaDiCaL library and is not run here
-      - run: uv run --no-project --with pytest==9.2.0 python -m pytest -q tests/test_checkers.py
+      - run: uv run --no-project --with pytest==9.2.0 python -m pytest -q tests/test_checkers.py tests/test_lean.py
