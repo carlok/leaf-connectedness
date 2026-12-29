@@ -11,10 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "checks"))
 import independent as B  # noqa: E402
 import known  # noqa: E402
+import multigraphs  # noqa: E402
 
 LC = ROOT / "target/release/lc"
 GENG = Path(os.environ.get("GENG", ROOT / "third_party/nauty2_9_3/geng"))
 needs_geng = pytest.mark.skipif(not GENG.exists(), reason="run `make nauty`")
+MULTIGRAPHS = {2: 2, 4: 5, 6: 17}  # connected and cubic, with loops: OEIS A005967
 GRAPHS = {4: 11, 5: 34, 6: 156, 7: 1044, 8: 12346}  # OEIS A000088
 CONNECTED = {4: 6, 5: 21, 6: 112, 7: 853}  # OEIS A001349
 
@@ -28,13 +30,26 @@ def lc(mode, lines):
     return [l.split() for l in out.splitlines()]
 
 
-def test_paper_graph_both_checkers():
-    h, g = known.to_g6(*known.paper_h()), known.to_g6(*known.join_k2(*known.paper_h()))
-    assert [h, g] == (ROOT / "data/paper.g6").read_text().split()
+@pytest.mark.parametrize("graph, file", [(known.paper_h, "paper.g6"), (known.ring_h, "second.g6")])
+def test_examples_of_order_20_both_checkers(graph, file):
+    h, g = known.to_g6(*graph()), known.to_g6(*known.join_k2(*graph()))
+    assert [h, g] == (ROOT / "data" / file).read_text().split()
     a = lc("g", [g])[0]
     assert a == B.report(g).split() == [g, "20", "61", "0", "1", "1", "0"]
     assert B.bad_pairs(B.parse_g6(g)) == [(18, 19)]
     assert lc("h", [h])[0][1:] == ["18", "24", "0", "0", "1"]
+
+
+def test_multigraphs():
+    for n, count in MULTIGRAPHS.items():
+        graphs = [g for g in multigraphs.cubic_multigraphs(n) if multigraphs.connected(n, g)]
+        assert len(graphs) == count
+        good = [g for g in graphs if multigraphs.bridgeless(n, g)]
+        assert len(good) == {2: 1, 4: 2, 6: 5}[n]
+        if n == 4:  # each of them gives an example of order 20
+            for g in good:
+                adj = B.parse_g6(known.to_g6(*known.join_k2(*known.inflate(4, g))))
+                assert (B.bad_pairs(adj), B.bad_triples(adj)) == ([(18, 19)], [])
 
 
 @needs_geng

@@ -1,0 +1,22 @@
+# Checks of the Lean files, configured by lean-proof-guard.toml. The same full commit of
+# carlok/lean-proof-guard is used in both places below.
+name: lean-proof-guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    uses: carlok/lean-proof-guard/.github/workflows/guard.yml@a971190cdf4d5f727f3fbd7a7e44608f48c46d2a
+    with:
+      guard_ref: a971190cdf4d5f727f3fbd7a7e44608f48c46d2a

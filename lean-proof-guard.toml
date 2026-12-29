@@ -1,0 +1,17 @@
+# Configuration of the lean-proof-guard checks (.github/workflows/lean-proof-guard.yml);
+# every key and default: https://github.com/carlok/lean-proof-guard/blob/a971190cdf4d5f727f3fbd7a7e44608f48c46d2a/examples/lean-proof-guard.toml
+
+[project]
+lake_package_directory = "lean"
+
+[env_audit]
+roots = ["LeafConnectedness"]
+headline_audit_file = "Audit.lean"
+
+# There is no Challenge.lean. The statements to read are listed in lean/README.md.
+[comparator]
+enabled = false
+
+# `sh check.sh nanoda` in lean/ checks the main theorems with a kernel that is independent of Lean's.
+[kernel_check]
+enabled = false

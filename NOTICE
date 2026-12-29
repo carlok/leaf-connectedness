@@ -3,12 +3,21 @@ Copyright 2026 Carlo Perassi
 
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
-The question, the definitions, Proposition A.2 and the 20-vertex example (data/paper.g6,
-rebuilt here from its description) are due to
+The 20-vertex example (data/paper.g6, rebuilt here from its description), the
+construction of examples on 10(k-1) vertices for every k (Proposition A.1),
+Proposition A.2, and the results on weak leaf-connectedness and on spanning trees
+with few leaves that are proved again in lean/LeafConnectedness/Weak.lean are due to
   Gabriel de Azevedo, Lucas Colucci and Yoshiko Wakabayashi,
   "On the non-downward monotonicity of k-leaf-connectedness and related results",
   arXiv:2612.38278v1 (23 December 2026).
-No file of theirs is redistributed.
+No file of theirs is redistributed. The question goes back to
+  M. A. Gurgel and Y. Wakabayashi, "On k-leaf-connected graphs",
+  J. Combin. Theory Ser. B 41 (1986), 1-16.
+
+lean/LeafConnectedness/FFactor/ is the Lean proof of Tutte's f-factor theorem by
+  Juan Pablo Traverso Gianini, https://github.com/jtraverso/tutte-f-factor (commit dc3bbce),
+Apache License, Version 2.0, taken from https://github.com/LeanPool/lean-pool (commit c9fd73d),
+which adapted the module names. Here only the module names in the imports are changed.
 
 Not redistributed, downloaded or linked at build time: nauty (B. D. McKay and
 A. Piperno), CaDiCaL (A. Biere and others), cdclkit and dratify (C. Perassi).
