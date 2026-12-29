@@ -12,10 +12,11 @@ Let `k ≥ 3`.
   vertices `x`, `y` are joined by a path that together with disjoint cycles contains every vertex.
 * `LeafConnected.not_hasCover_iff`: if there is no such path, then an explicit obstruction shows why.
   Such a graph is not `l`-leaf-connected for any `l < k` (`not_leafConnected_of_not_hasCover`).
-* `inflate_extremal`: connected cubic multigraphs without a bridge give graphs that attain the bound.
+* `inflate_extremal`: connected cubic multigraphs without a bridge give graphs that attain the bound. The construction
+  is due to de Azevedo, Colucci and Wakabayashi.
 * `least_order_without_cover`: the bound `10 * (k - 1)` is best possible, for every `k`.
 * `exists_leafConnected_only`: on `10 * (k - 1)` vertices there is a graph that is `k`-leaf-connected but not
-  `l`-leaf-connected for any `l < k`.
+  `l`-leaf-connected for any `l < k`. For `l = k - 1` this is their result.
 * `LeafConnected.structure_of_card_eq`: what the graphs on `10 * (k - 1)` vertices without a cover look like.
 * `hamiltonConnected_iff`: Hamilton-connected means 2-leaf-connected.
 -/

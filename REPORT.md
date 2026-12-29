@@ -29,7 +29,7 @@ order 20 in which all pairs have a cover are not excluded; the search was not ru
 
 | order | method | graphs or shapes | examples | status |
 |---|---|---|---|---|
-| ≤ 6 | the paper: P(3) implies P(2) when n ≤ 6 | | 0 | cited; also proved in Lean |
+| ≤ 6 | Gurgel and Wakabayashi 1986, cited in the paper: P(k) implies P(k−1) for k ≥ n/2 | | 0 | cited; for k = 3 also proved in Lean |
 | 7 to 12 | skeleton search, every certificate checked by Lean's kernel | 3, 5, 7, 10, 14, 19 shapes | 0 | proved in Lean |
 | 7, 8 | both checkers on all graphs | 1,044 and 12,346 | 0 | verified |
 | 9 to 11 | enumeration, minimum degree ≥ 4 | 15,471; 1,249,972; 187,095,836 | 0 | counts equal to OEIS A380127; also excluded by the search below |
@@ -55,7 +55,8 @@ one statement that is marked):
 
 - In a graph with P(k) and fewer than 10(k−1) vertices, any two vertices have a cover, i.e. a path between them and
   disjoint cycles that together contain every vertex.
-- The number is best possible for every k ≥ 3. The graphs with P(k) on 10(k−1) vertices in which some pair has no cover are
+- The number is best possible for every k ≥ 3, by the construction in Appendix A of the paper. Proposition A.1 there gives, for each k,
+  one graph on 10(k−1) vertices with P(k) and without P(k−1). The graphs with P(k) on 10(k−1) vertices in which some pair has no cover are
   known: they are spanning subgraphs of the graphs that come from the connected cubic multigraphs without a bridge on 2(k−1)
   vertices. There are 2 of these multigraphs for k = 3 and 5 for k = 4 (`checks/multigraphs.py`). Only edges at the k−1 join vertices
   can be missing: those between them, and at most one at each vertex of a triangle (Theorem 5.5). Conversely, all graphs of this
@@ -65,8 +66,9 @@ one statement that is marked):
 - Below 10(k−1) vertices, the degree conditions for a spanning tree with a given leaf set of size l can be met for every l with
   2 ≤ l < k (Theorem 3.7).
 
-**Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? The theorem only covers graphs
-with a pair that has no cover. For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.
+**Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? It is at most 10(k−1) (Corollary A.3
+of the paper) and more than 2k (Gurgel and Wakabayashi). The theorem only covers graphs with a pair that has no cover.
+For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.
 
 ## Lower bound for joins H ∨ K₂
 
@@ -102,8 +104,9 @@ smallest order for k = 3. One thesis on maximal non-traceable graphs could not b
 About 7,700 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
 use only Lean's three standard axioms and were also checked with nanoda, which is independent of Lean's kernel. The statements to read are listed in
 [lean/README.md](lean/README.md). Some results of the paper are included: the relations between leaf-connectedness and weak
-leaf-connectedness, spanning trees with at most ⌈k/2⌉ leaves, and that graphs with P(3) are homogeneously traceable and graphs with P(4) traceable. Their proofs were
-found independently, from the statements.
+leaf-connectedness (5.1, 5.2), spanning trees with at most ⌈k/2⌉ leaves (6.2), and that graphs with P(3) are homogeneously traceable and
+graphs with P(4) traceable. Their Lean proofs were written from the statements, before the full text was read. For 5.1 and 6.2 they
+use the same exchange as the paper.
 
 For the orders 7 to 12 the outcome of the search is proved, too. `checks/lean_certificates.py` writes a certificate for each of the 58
 shapes, with 8,881 clauses and 4,858 lemmas in all (650 kB). Lean derives each clause from a short description, such as a smaller cover or a

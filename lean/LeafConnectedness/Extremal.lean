@@ -14,8 +14,12 @@ adjacent to everything.
 * The hubs and the edges form an obstruction (`obstruction_inflate`). So two hubs have no cover, and the
   graph is not `l`-leaf-connected for any `l ≤ m`.
 
+The construction is due to de Azevedo, Colucci and Wakabayashi (arXiv:2612.38278, Appendix A). They take one
+simple cubic graph of each order, the Moon graph, and show that the result is `(m + 1)`-leaf-connected and not
+`m`-leaf-connected.
+
 Two examples: `ring N` with `2 * (N + 1)` vertices, for every `N`; and `tetra`, the complete graph on four
-vertices, which gives the 20-vertex graph of de Azevedo, Colucci and Wakabayashi.
+vertices, which gives their 20-vertex graph.
 -/
 
 @[expose] public section

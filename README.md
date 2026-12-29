@@ -3,10 +3,11 @@
 What is the smallest order of a graph that is 3-leaf-connected but not Hamilton-connected?
 
 A graph is *k-leaf-connected* if it has more than k vertices and every set of k vertices is exactly
-the leaf set of some spanning tree. For k = 2 this is Hamilton-connectedness. Gabriel de Azevedo, Lucas Colucci
-and Yoshiko Wakabayashi ([arXiv:2612.38278](https://arxiv.org/abs/2612.38278)) showed that
-3-leaf-connected does not imply Hamilton-connected, with an example on 20 vertices. They
-do not claim that it is the smallest. This repository shows that it is.
+the leaf set of some spanning tree. For k = 2 this is Hamilton-connectedness. In 1986 Gurgel and Wakabayashi left open
+whether k-leaf-connected implies (k−1)-leaf-connected. Gabriel de Azevedo, Lucas Colucci
+and Yoshiko Wakabayashi ([arXiv:2612.38278](https://arxiv.org/abs/2612.38278), "the paper") showed that it does not, for any
+k ≥ 3, with examples on 10(k−1) vertices. For k = 3 these are 20 vertices. They
+do not claim that this is the smallest order. This repository shows that it is, for k = 3.
 
 **Answer: 20.** At most 20 is their example. At least 20 is shown here, by a theorem
 proved in Lean and a computer search with checked proofs. The example is not unique: 64,756 examples on 20 vertices
@@ -20,10 +21,11 @@ are known. They come from two graphs, theirs and a second one, by leaving out ed
 For k = 3 the bound is 20. So below 20 vertices, counting degrees can never be the reason why a Hamiltonian path is
 missing: there is always a path together with cycles. The proof uses Tutte's f-factor theorem.
 
-- **The bound is sharp for every k ≥ 3.** Take a connected cubic multigraph without a bridge on 2(k−1) vertices, subdivide
-  its edges, replace its vertices by triangles, and add k−1 vertices adjacent to everything. The result is k-leaf-connected,
-  has 10(k−1) vertices, and two of the added vertices have no such path with cycles. For k = 3 and K₄ this
-  is the graph of the paper; the ring with two double edges gives a second example.
+- **The bound is sharp for every k ≥ 3**, by the construction in Appendix A of the paper. Take a connected cubic multigraph without a
+  bridge on 2(k−1) vertices, subdivide its edges, replace its vertices by triangles, and add k−1 vertices adjacent to everything.
+  The paper shows for one cubic graph of each order that the result, on 10(k−1) vertices, is k-leaf-connected and not
+  (k−1)-leaf-connected. Here this is proved for all these multigraphs, and also that two of the added vertices have no such path with
+  cycles. For k = 3, K₄ gives the paper's graph on 20 vertices; the ring with two double edges gives a second example.
 - **There are no others.** Every k-leaf-connected graph on 10(k−1) vertices with such a pair x, y is a spanning subgraph of one of
   these. Only edges at the k−1 added vertices can be missing: those between them, and at most one at each vertex of a triangle. All
   graphs of this kind are k-leaf-connected. For k = 3 there are 64,756 of them up to isomorphism, the smallest with 48 edges.
@@ -80,9 +82,9 @@ cd lean && lake exe cache get && lake build && sh check.sh
 
 ## License and credit
 
-Apache-2.0, see `LICENSE` and `NOTICE`. The problem, the definitions, the 20-vertex example and its construction
-are due to de Azevedo, Colucci and Wakabayashi. The Lean proof of Tutte's f-factor theorem is by
-Juan Pablo Traverso Gianini.
+Apache-2.0, see `LICENSE` and `NOTICE`. The question goes back to Gurgel and Wakabayashi (J. Combin. Theory Ser. B 41, 1986).
+The 20-vertex example, the construction for every k, and weak leaf-connectedness are due to de Azevedo, Colucci and
+Wakabayashi. The Lean proof of Tutte's f-factor theorem is by Juan Pablo Traverso Gianini.
 
 AI use: code, proofs and documents were written with Claude (Anthropic) under the author's
 direction.

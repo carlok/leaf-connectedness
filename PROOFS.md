@@ -5,6 +5,7 @@ order of G. *P(k)*: n > k, and every k-set is the leaf set of a spanning tree. *
 vertices are joined by a Hamiltonian path (for n ≥ 3). *Example*: a graph with P(3) and without P(2).
 A tree with exactly three leaves has one vertex of degree 3 (the *branch vertex*) and all
 other non-leaves have degree 2. c(F) is the number of components of F.
+*The paper* is arXiv:2612.38278 by de Azevedo, Colucci and Wakabayashi. Its Appendix A writes k for k−1, which is m in Section 5.
 
 Sections 3 to 5 are also proved in Lean, in `lean/`, except for Theorem 5.6 with k ≥ 4. The names of the Lean theorems are
 given in brackets; [lean/README.md](lean/README.md) lists them.
@@ -12,7 +13,7 @@ given in brackets; [lean/README.md](lean/README.md) lists them.
 ## 1. Basic facts
 
 **1.1.** *If G has P(3) and n ≥ 5, then G is 4-connected; in particular its minimum degree
-is at least 4.* (Also stated in the paper.)
+is at least 4.* (Lemma 2.1 of the paper for k = 3, from Gurgel and Wakabayashi 1986.)
 Deleting three leaves from a tree leaves a tree, so G−X is connected for every 3-set X.
 If a set X with |X| ≤ 2 separated G, we could move vertices from the components into X,
 keeping two components non-empty, until |X| = 3 (possible since n−3 ≥ 2). Contradiction.
@@ -57,7 +58,10 @@ cycles (each of length ≥ 3). Without cycles it is a Hamiltonian x–y path.
 **Theorem 3.1.** *Let k ≥ 3, let G have P(k), and let x ≠ y be two vertices such that (G,x,y) has no
 cover. Then n ≥ 10(k−1).* [`LeafConnected.hasCover`]
 
-For k = 3 this says n ≥ 20. The bound is attained for every k (Section 5).
+For k = 3 this says n ≥ 20. The bound is attained for every k, by the graphs of the paper (Section 5).
+
+(The [version of 26 December 2026](https://github.com/carlok/leaf-connectedness/blob/2df689e2ba15048d5e702ded8532a3fce6e703a9/PROOFS.md)
+has a longer proof, for k = 3 only. The theorem has kept its number.)
 
 **Corollary 3.2.** *An example of order n ≤ 19 has a cover with at least one cycle for each pair x, y
 without a Hamiltonian x–y path.* [`structure_theorem`]
@@ -229,8 +233,11 @@ Conversely, a satisfying assignment to which no clause can be added is an exampl
 Let M be a cubic multigraph (parallel edges and loops are allowed) on 2m vertices, so with 3m edges. Subdivide every
 edge, and replace every vertex by a triangle, so that each of the three edge ends at the vertex gets its own vertex of
 the triangle, a *port*. The result H(M) has 6m ports and 3m further vertices, one for each edge of M, which is
-adjacent to the two ports at its ends. Let G(M) = H(M) ∨ K_m. It has 10m vertices. For M = K₄ this is the
-20-vertex graph of the paper, whose construction this is.
+adjacent to the two ports at its ends. Let G(M) = H(M) ∨ K_m. It has 10m vertices.
+
+This is the construction in Appendix A of the paper, for simple cubic graphs M. Proposition A.1 there takes for M the Moon graph
+on 2m vertices, m ≥ 2, and shows that G(M) has P(m+1) and not P(m). For M = K₄ this is the paper's 20-vertex graph. A Moon graph has
+a Hamiltonian cycle, so it is connected and has no bridge. The following theorem is about all such M, and about covers.
 
 **Theorem 5.1.** *Let M be connected and without a bridge. Then G(M) has P(m+1), it does not have P(l) for any
 2 ≤ l ≤ m, and no two vertices of K_m have a cover.* [`inflate_extremal`]
@@ -257,7 +264,7 @@ cases put w in the place of y, joined to all neighbours of y, and hang y on w. I
 as before. If not, all leaves were in Y, and they still are, so there are at most |Y| ≤ c. ∎
 
 So if every vertex of H is a leaf of a spanning tree with at most m+1 leaves, then H ∨ K_m has (m+1,m+1), which is
-P(m+1).
+P(m+1). (This is contained in Proposition A.2 of the paper, where the leaves are exchanged one by one.)
 
 **Lemma 5.3.** *Let M be connected and without a bridge. Then every vertex of H(M) is a leaf of a spanning tree with exactly
 m+1 leaves.* [`leafTree_inflate`]

@@ -106,8 +106,8 @@ Not covered: the SAT search for orders 13 to 19, the enumeration, and the proof 
 ## Failures and corrections
 
 - README and PROOFS defined k-leaf-connected without asking for more than k vertices. Read literally, two isolated vertices are
-  then 3-leaf-connected, and the answer to the question is 2. The usual definition asks for at least k+1 vertices (for
-  example in arXiv:2507.04400, Section 1). The definition is corrected. No computation was affected.
+  then 3-leaf-connected, and the answer to the question is 2. The paper asks for at least k+1 vertices
+  (Section 1). The definition is corrected. No computation was affected.
 - The first proof of Theorem 3.1 treated components with one and with two vertices separately. This is not needed: every vertex of a component
   can be made a leaf, so it has at most one neighbour in T. The simpler proof works for every k.
 - The first version of the construction for Theorem 5.6 failed for 2 of 16,380 sets: a port was to become a leaf, and one of the other ports

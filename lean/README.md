@@ -14,10 +14,11 @@ to judge.
 
 ## Statements
 
-n is the number of vertices.
+n is the number of vertices. *The paper* is [arXiv:2612.38278](https://arxiv.org/abs/2612.38278).
 
 | Statement | Lean |
 |---|---|
+| Hamilton-connected means 2-leaf-connected (n ≥ 3) | `hamiltonConnected_iff` |
 | **k = 3** | |
 | A 3-leaf-connected graph with n < 20 has, for any x and y without a Hamiltonian path, an x–y path and at least one cycle, all disjoint, that contain every vertex | `structure_theorem` |
 | Given `SearchResult`, 20 is the smallest order of a graph that is 3-leaf-connected and not Hamilton-connected | `smallest_order` |
@@ -34,16 +35,15 @@ n is the number of vertices.
 | 10(k−1) is the least order of a k-leaf-connected graph in which some two vertices have no cover | `least_order_without_cover` |
 | Two vertices have no cover if and only if there is an obstruction | `LeafConnected.not_hasCover_iff` |
 | If two vertices have no cover, the graph is not l-leaf-connected for any l < k | `LeafConnected.not_leafConnected_of_not_hasCover` |
-| Connected cubic multigraphs without a bridge give graphs that attain the bound | `inflate_extremal` |
+| Connected cubic multigraphs without a bridge give graphs that attain the bound. The construction is the paper's; Proposition A.1 there is the case of Moon graphs, without the part about covers | `inflate_extremal` |
 | With k+2 ≤ n < 10(k−1) and 2 ≤ l < k, every set L of l vertices has a spanning subgraph with at most n−1 edges, degree 1 on L and at least 2 elsewhere; for n = 10(k−1) this can fail for every l at once | `LeafConnected.exists_leaf_degrees`, `Obstruction.not_hasLeafDegrees`, `exists_graph_without_leaf_degrees` |
 | With n = 10(k−1), some two vertices have no cover if and only if the graph is a spanning subgraph of one of these | `LeafConnected.extremal_iff` |
 | In such a graph only edges at the k−1 vertices adjacent to everything can be missing: those between them, and at most one at each vertex of a triangle | `LeafConnected.exists_core`, `Obstruction.adj_of_card_eq` |
-| There is a graph on 10(k−1) vertices that is k-leaf-connected and not l-leaf-connected for any l < k; in particular it is not Hamilton-connected | `exists_leafConnected_only`, `exists_not_hamiltonConnected` |
-| **Results of de Azevedo, Colucci and Wakabayashi** | |
-| Hamilton-connected means 2-leaf-connected (n ≥ 3) | `hamiltonConnected_iff` |
-| k-leaf-connected implies weakly (k−1)-leaf-connected (k ≥ 3), and weakly (k+1)-leaf-connected (n ≥ k+2) | `LeafConnected.weaklyLeafConnected_pred`, `LeafConnected.weaklyLeafConnected_succ` |
-| In a 3-leaf-connected graph every vertex is an end of a Hamiltonian path | `LeafConnected.homogeneouslyTraceable` |
-| A k-leaf-connected graph, k ≥ 3, has a spanning tree with at most ⌈k/2⌉ leaves; a 4-leaf-connected graph has a Hamiltonian path | `LeafConnected.exists_few_leaves`, `LeafConnected.traceable` |
+| There is a graph on 10(k−1) vertices that is k-leaf-connected and not l-leaf-connected for any l < k; in particular it is not Hamilton-connected (the paper for l = k−1) | `exists_leafConnected_only`, `exists_not_hamiltonConnected` |
+| **Results of the paper, by de Azevedo, Colucci and Wakabayashi** | |
+| k-leaf-connected implies weakly (k−1)-leaf-connected (k ≥ 3), and weakly (k+1)-leaf-connected (n ≥ k+2) (5.1, 5.2) | `LeafConnected.weaklyLeafConnected_pred`, `LeafConnected.weaklyLeafConnected_succ` |
+| In a 3-leaf-connected graph every vertex is an end of a Hamiltonian path (5.1) | `LeafConnected.homogeneouslyTraceable` |
+| A k-leaf-connected graph, k ≥ 3, has a spanning tree with at most ⌈k/2⌉ leaves; a 4-leaf-connected graph has a Hamiltonian path (6.2, 6.3) | `LeafConnected.exists_few_leaves`, `LeafConnected.traceable` |
 | **In Mathlib's own terms** | `exists_graph_leaf_sets`, `exists_path_and_cycles`, `exists_graph_without_path_and_cycles`, `exists_graph_twenty`, `exists_isHamiltonian_of_card_le_twelve` |
 
 ## The hypothesis

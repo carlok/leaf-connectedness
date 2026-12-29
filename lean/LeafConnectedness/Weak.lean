@@ -7,7 +7,7 @@ public import LeafConnectedness.General
 
 If two leaves of a spanning tree are adjacent in `G`, the tree can be changed so that both are lost and
 at most one new leaf appears (`exists_exchange`). Consequences for a `k`-leaf-connected graph `G`, all due to
-de Azevedo, Colucci and Wakabayashi:
+de Azevedo, Colucci and Wakabayashi (arXiv:2612.38278, 5.1, 6.2, 6.3 and 5.2):
 
 * `LeafConnected.weaklyLeafConnected_pred`: for `k ≥ 3` it is weakly `(k - 1)`-leaf-connected. So a
   3-leaf-connected graph has a Hamiltonian path starting at every vertex (`homogeneouslyTraceable`).
