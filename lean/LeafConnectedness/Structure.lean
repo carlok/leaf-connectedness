@@ -418,6 +418,34 @@ theorem of_card_eq (h : Obstruction G S T) (hV : Fintype.card V = 10 * #S) :
       omega
     exact (sum_eq_sum_iff_of_le (h.le_one c)).1 h10
 
+theorem sum_eq {x y : V} (_ : Obstruction G S T) (hxy : x ≠ y) (hx : x ∈ S) (hy : y ∈ S) :
+    ∑ s ∈ S, coverDeg x y s = 2 * #S - 2 := by
+  have h2 := sum_coverDeg hxy S
+  rw [ite_eq_left hx, ite_eq_left hy] at h2
+  omega
+
+omit [Fintype V] in
+theorem coverDeg_eq_two {x y : V} (hx : x ∈ S) (hy : y ∈ S) {u : V} (hu : u ∉ S) : coverDeg x y u = 2 :=
+  coverDeg_of_ne (fun e ↦ hu (e ▸ hx)) (fun e ↦ hu (e ▸ hy))
+
+theorem sum_eq_two {x y : V} (h : Obstruction G S T) (hx : x ∈ S) (hy : y ∈ S) :
+    ∑ t ∈ T, coverDeg x y t = 2 * #T := by
+  rw [mul_comm, ← smul_eq_mul, ← sum_const]
+  exact sum_congr rfl fun t ht ↦ coverDeg_eq_two hx hy (Finset.disjoint_right.1 h.disjoint ht)
+
+theorem odd_eq {x y : V} (h : Obstruction G S T) (hx : x ∈ S) (hy : y ∈ S) :
+    LeafConnectedness.odd G (coverDeg x y) S T = Fintype.card (Comp G S T) := by
+  unfold LeafConnectedness.odd
+  rw [filter_true_of_mem, card_univ]
+  intro c _
+  have h5 : ∑ u ∈ cs c, coverDeg x y u = 2 * #(cs c) := by
+    rw [mul_comm, ← smul_eq_mul, ← sum_const]
+    exact sum_congr rfl fun u hu ↦ coverDeg_eq_two hx hy fun hu' ↦ notMem_of_mem_cs hu (mem_union_left _ hu')
+  have h6 := h.odd c
+  rw [Nat.odd_iff] at h6
+  rw [sum_add_distrib, h5, Nat.odd_iff]
+  omega
+
 /-- The counting argument against covers and trees: no spanning subgraph `R` has the degrees of a cover
 between `x ∈ S` and `y ∈ S`, except that the vertices of `L ⊆ S` have one edge less and that there are at most
 `#L` edge ends too many elsewhere. -/
@@ -426,26 +454,9 @@ theorem no_subgraph (h : Obstruction G S T) {x y : V} (hxy : x ≠ y) (hx : x �
     (hb : ∀ u, nb R u univ + (if u ∈ L then 1 else 0) = coverDeg x y u + b u) (hbL : ∑ u, b u ≤ #L) :
     False := by
   obtain ⟨m, r, h1, -⟩ := main_identity hR h.disjoint hb
-  have h2 := sum_coverDeg hxy S
-  rw [ite_eq_left hx, ite_eq_left hy] at h2
-  have hne : ∀ u, u ∉ S → coverDeg x y u = 2 := fun u hu ↦
-    coverDeg_of_ne (fun e ↦ hu (e ▸ hx)) (fun e ↦ hu (e ▸ hy))
-  have h3 : ∑ t ∈ T, coverDeg x y t = 2 * #T := by
-    rw [mul_comm, ← smul_eq_mul, ← sum_const]
-    exact sum_congr rfl fun t ht ↦ hne t (Finset.disjoint_right.1 h.disjoint ht)
-  have h4 : LeafConnectedness.odd G (coverDeg x y) S T = Fintype.card (Comp G S T) := by
-    unfold LeafConnectedness.odd
-    rw [filter_true_of_mem, card_univ]
-    intro c _
-    have h5 : ∑ u ∈ cs c, coverDeg x y u = 2 * #(cs c) := by
-      rw [mul_comm, ← smul_eq_mul, ← sum_const]
-      exact sum_congr rfl fun u hu ↦ hne u fun hu' ↦ notMem_of_mem_cs hu (mem_union_left _ hu')
-    have h6 := h.odd c
-    rw [Nat.odd_iff] at h6
-    rw [sum_add_distrib, h5, Nat.odd_iff]
-    omega
-  rw [inter_eq_right.2 hLS] at h1
+  rw [h.sum_eq hxy hx hy, h.sum_eq_two hx hy, h.odd_eq hx hy, inter_eq_right.2 hLS] at h1
   have h5 := h.count
+  have h6 : 0 < #S := card_pos.2 ⟨x, hx⟩
   omega
 
 /-- Two vertices of `S` have no cover. -/

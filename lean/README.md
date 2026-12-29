@@ -27,6 +27,8 @@ n is the number of vertices.
 | Each family of clauses of the search holds in such a graph | `Admissible.clause_S_path`, `Admissible.clause_S_cycle`, `Admissible.clause_S_ends`, `Admissible.clause_D`, `Admissible.clause_HC`, `Admissible.clause_B_rotate`, `Admissible.clause_B_reverse`, `Admissible.clause_N` |
 | The graph of the paper is an example; its first part is the graph in `data/paper.g6` | `paperGraph_example`, `inflate_tetra_adj` |
 | There are two examples on 20 vertices that are not isomorphic | `two_examples` |
+| The 3-leaf-connected graphs with 20 vertices in which some two vertices have no cover are exactly those that arise from one of these two by deleting, possibly, the edge between the two hubs, and at each port at most one edge to a hub | `twenty_iff` |
+| A connected cubic multigraph without a bridge on four vertices is K₄ or the ring with two double edges | `tetra_or_ring` |
 | **k ≥ 3** | |
 | In a k-leaf-connected graph with n < 10(k−1), any two vertices have a cover | `LeafConnected.hasCover` |
 | 10(k−1) is the least order of a k-leaf-connected graph in which some two vertices have no cover | `least_order_without_cover` |
@@ -35,6 +37,7 @@ n is the number of vertices.
 | Connected cubic multigraphs without a bridge give graphs that attain the bound | `inflate_extremal` |
 | With k+2 ≤ n < 10(k−1) and 2 ≤ l < k, every set L of l vertices has a spanning subgraph with at most n−1 edges, degree 1 on L and at least 2 elsewhere; for n = 10(k−1) this can fail for every l at once | `LeafConnected.exists_leaf_degrees`, `Obstruction.not_hasLeafDegrees`, `exists_graph_without_leaf_degrees` |
 | With n = 10(k−1), some two vertices have no cover if and only if the graph is a spanning subgraph of one of these | `LeafConnected.extremal_iff` |
+| In such a graph only edges at the k−1 vertices adjacent to everything can be missing: those between them, and at most one at each vertex of a triangle | `LeafConnected.exists_core`, `Obstruction.adj_of_card_eq` |
 | There is a graph on 10(k−1) vertices that is k-leaf-connected and not l-leaf-connected for any l < k; in particular it is not Hamilton-connected | `exists_leafConnected_only`, `exists_not_hamiltonConnected` |
 | **Results of de Azevedo, Colucci and Wakabayashi** | |
 | Hamilton-connected means 2-leaf-connected (n ≥ 3) | `hamiltonConnected_iff` |
@@ -55,6 +58,9 @@ clause from its description and checks every lemma. `not_admissible_of_check` sa
 if the result is `true`, and `mem_shapes` that no shape is missing. Lean's kernel evaluates `check`; no compiled code is trusted
 (`decide +kernel`, not `native_decide`). In these numbers the last hexadecimal digits come first: the family, then vertices and lengths.
 
+`Certificates/Order20.lean`, written by `checks/lean_order20.py`, belongs to `leafConnected_tetra` and `leafConnected_ring`. It has a spanning tree for
+every set of three vertices.
+
 ## Files
 
 | File | Content |
@@ -68,6 +74,7 @@ if the result is `true`, and `mem_shapes` that no shape is missing. Lean's kerne
 | `Search`, `Clauses`, `Small`, `Main` | completeness of the search (PROOFS.md, Section 4); the clauses; orders up to 6; the answer for k = 3 |
 | `Tough`, `ListCover`, `Sources` | clauses from short descriptions: vertex cuts, covers given by lists, and the others |
 | `Rup`, `Checker`, `Shapes`, `Certificates/`, `UpToTwelve` | unit propagation; the check of a certificate; all shapes of an order; the certificates; orders up to 12 |
+| `Order20`, `TwentyList`, `FourVertices` | checking spanning trees of graphs on 20 vertices; all graphs of order 20 that attain the bound |
 | `TwoExamples`, `Weak`, `Statements` | two examples on 20 vertices; weak leaf-connectedness and traceability; the statements in Mathlib's terms |
 | `FFactor/` | Tutte's f-factor theorem, by Juan Pablo Traverso Gianini |
 

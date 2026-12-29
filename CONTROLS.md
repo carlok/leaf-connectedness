@@ -91,15 +91,27 @@ Lean guarantees that the theorems follow from the axioms. What remains is whethe
 - Both graphs of order 20 that the general construction gives were checked by checkers A and B, outside Lean.
 - `sh check.sh nanoda` checks the main theorems with a second type checker. The workflow `lean-proof-guard` audits every declaration.
 
-Not covered: the SAT search for orders 13 to 19, and the enumeration.
+Not covered: the SAT search for orders 13 to 19, the enumeration, and the proof of Theorem 5.6 for k ≥ 4.
+
+## The graphs that attain the bound
+
+- The number 64,756 comes from Burnside's lemma. Canonical labelling of all 3¹² graphs without the edge of K₂, for each of the two
+  multigraphs, gives the same (nauty 2.8.8 by way of pynauty, not in this repository): 11,487 and 20,891 classes, none in common. Each of them also
+  occurs with that edge.
+- Checker A finds P(3) and exactly one pair without a Hamiltonian path in each of the 350 smallest graphs. Checker B confirms P(3) for all
+  of them. It also finds, for 24 graphs with an edge of a triangle deleted, that P(3) fails, as Theorem 5.5 says.
+- The construction in the proof of Theorem 5.6 is a program, `checks/extremal_trees.py`, that checks each of its trees. It ran for all 20,826 sets
+  of two to four vertices for each of the five multigraphs for k = 4, and for 9,000 random sets for each k = 5, …, 9.
 
 ## Failures and corrections
 
 - README and PROOFS defined k-leaf-connected without asking for more than k vertices. Read literally, two isolated vertices are
-  then 3-leaf-connected, and the answer to the question is 2. The paper asks for at least k+1 vertices. The definition is
-  corrected. No computation was affected.
+  then 3-leaf-connected, and the answer to the question is 2. The usual definition asks for at least k+1 vertices (for
+  example in arXiv:2507.04400, Section 1). The definition is corrected. No computation was affected.
 - The first proof of Theorem 3.1 treated components with one and with two vertices separately. This is not needed: every vertex of a component
   can be made a leaf, so it has at most one neighbour in T. The simpler proof works for every k.
+- The first version of the construction for Theorem 5.6 failed for 2 of 16,380 sets: a port was to become a leaf, and one of the other ports
+  of its triangle was already one. The program found this, and the proof was corrected.
 - Simulated annealing (`src/bin/anneal.rs`) first settled on graphs H with one cut vertex, which can
   never be a leaf. After a penalty for cut vertices it still missed near misses that enumeration
   finds at order 11. It found no example, and that is not evidence of anything.

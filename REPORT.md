@@ -1,7 +1,7 @@
 # Report
 
 *Example* means a graph with P(3) (3-leaf-connected) and without P(2) (Hamilton-connected).
-State of 2026-12-28. "Verified" is used only where two independent checks agree.
+State of 2026-12-29. "Verified" is used only where two independent checks agree.
 
 **The smallest order of an example is 20.** The upper bound is the paper's graph. The lower bound rests on
 Theorem 3.1 in PROOFS.md and on a computer search whose clauses and proofs were checked by separate programs.
@@ -14,12 +14,16 @@ The graph of de Azevedo, Colucci and Wakabayashi (arXiv:2612.38278, Appendix A),
 18 vertices, is `data/paper.g6`. Both checkers confirm P(3), and that exactly one pair of vertices,
 the two join vertices, has no Hamiltonian path. No smaller example was found.
 
-There is a second example of order 20, `data/second.g6`. The paper's H comes from K₄: its edges are subdivided and its
+There is a second example of order 20 with 61 edges, `data/second.g6`. The paper's H comes from K₄: its edges are subdivided and its
 vertices replaced by triangles. The second H comes in the same way from the ring with two double edges, the only other
 connected cubic multigraph without a bridge on four vertices. Both checkers give the same counts for the two graphs: 61
-edges, one pair without a Hamiltonian path, no triple that fails. They are not isomorphic. Every example of order 20 in which some
-pair of vertices has no cover (Theorem 3.1) is a spanning subgraph of one of these two. Examples of order 20 in which
-all pairs have a cover are not excluded; the search was not run for this order.
+edges, one pair without a Hamiltonian path, no triple that fails. They are not isomorphic.
+
+The examples of order 20 in which some pair of vertices has no cover (Theorem 3.1) are known completely. They arise from these two
+graphs by deleting, possibly, the edge between the two join vertices, and at each of the 12 vertices in triangles at most one of the two
+edges to the join vertices (Theorems 5.5 and 5.6; for k = 3 proved in Lean). Up to isomorphism these are 22,974 + 41,782 = 64,756 graphs with 48 to 61
+edges. As a control, both checkers confirm P(3) for the 350 smallest ones, from which it follows for the others (`checks/order20.py`). Examples of
+order 20 in which all pairs have a cover are not excluded; the search was not run for this order.
 
 ## Lower bound for all graphs: 20
 
@@ -46,19 +50,23 @@ used by the paper's graph can occur.
 
 ## All k
 
-Theorem 3.1 holds for every k ≥ 3 with 10(k−1) in place of 20. In detail (PROOFS.md, Sections 3 and 5, all of it proved in Lean):
+Theorem 3.1 holds for every k ≥ 3 with 10(k−1) in place of 20. In detail (PROOFS.md, Sections 3 and 5; proved in Lean, except for
+one statement that is marked):
 
 - In a graph with P(k) and fewer than 10(k−1) vertices, any two vertices have a cover, i.e. a path between them and
   disjoint cycles that together contain every vertex.
 - The number is best possible for every k ≥ 3. The graphs with P(k) on 10(k−1) vertices in which some pair has no cover are
   known: they are spanning subgraphs of the graphs that come from the connected cubic multigraphs without a bridge on 2(k−1)
-  vertices. There are 2 of these multigraphs for k = 3 and 5 for k = 4 (`checks/multigraphs.py`).
+  vertices. There are 2 of these multigraphs for k = 3 and 5 for k = 4 (`checks/multigraphs.py`). Only edges at the k−1 join vertices
+  can be missing: those between them, and at most one at each vertex of a triangle (Theorem 5.5). Conversely, all graphs of this
+  kind have P(k) (Theorem 5.6), so this is a complete description. For k = 3 the converse is proved in Lean. For k ≥ 4 the proof is
+  in PROOFS.md and *not in Lean*; its construction was tested by a program (`checks/extremal_trees.py`).
 - If a graph with P(k) has a pair without a cover, it has P(l) for no l with 2 ≤ l < k.
 - Below 10(k−1) vertices, the degree conditions for a spanning tree with a given leaf set of size l can be met for every l with
   2 ≤ l < k (Theorem 3.7).
 
-**Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? The theorem only covers graphs with a
-pair that has no cover. For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.
+**Open.** Is 10(k−1) the smallest order of a graph with P(k) and without P(k−1) for every k ≥ 4, too? The theorem only covers graphs
+with a pair that has no cover. For k = 3 the other graphs are excluded by the search; for k ≥ 4 nothing was computed.
 
 ## Lower bound for joins H ∨ K₂
 
@@ -91,7 +99,7 @@ smallest order for k = 3. One thesis on maximal non-traceable graphs could not b
 
 ## Lean
 
-About 6,800 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
+About 7,700 lines in `lean/`, besides the 1,700 lines of the proof of Tutte's f-factor theorem by J. P. Traverso Gianini. The main theorems
 use only Lean's three standard axioms and were also checked with nanoda, which is independent of Lean's kernel. The statements to read are listed in
 [lean/README.md](lean/README.md). Some results of the paper are included: the relations between leaf-connectedness and weak
 leaf-connectedness, spanning trees with at most ⌈k/2⌉ leaves, and that graphs with P(3) are homogeneously traceable and graphs with P(4) traceable. Their proofs were
@@ -119,6 +127,9 @@ dratify 0.1.11 (f241cb4).
 | search, order 19 | `./cegar.sh 19 8 1000000` | about 15 h elapsed, beside the order 18 re-check; the logged times of 10,9 and 9,10 include a pause of 14 h |
 | re-check, order 18 | `./certify.sh 18 3` | about 15 h elapsed, beside the order 19 search |
 | re-check, order 19 | `./certify.sh 19 9` | 17 h 16 min elapsed; 120 h of solving and 8 h of proof checking, summed over pieces; largest proof 18 GB; 10,9 and 9,10 were not split, as their logged times include the pause |
+| list of order 20, checker A | `python3 checks/order20.py g6 \| target/release/lc g` | 2 min (2 cores of another machine) |
+| list of order 20, checker B | `python3 checks/order20.py check` | 12 min (same) |
+| construction for Theorem 5.6, k = 4 to 9 | `python3 checks/extremal_trees.py` | 40 s (same) |
 
 Logs are in `data/search/`: one line per shape with iterations, clause counts and verdict, and one
 line per certificate. The clause files and proofs are too large to commit; `make search`

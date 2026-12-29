@@ -32,6 +32,12 @@ import LeafConnectedness
 #print axioms LeafConnectedness.Obstruction.not_hasLeafDegrees
 #print axioms LeafConnectedness.exists_graph_without_leaf_degrees
 #print axioms LeafConnectedness.LeafConnected.extremal_iff
+#print axioms LeafConnectedness.Obstruction.adj_of_card_eq
+#print axioms LeafConnectedness.LeafConnected.exists_core
+#print axioms LeafConnectedness.leafConnected_tetra
+#print axioms LeafConnectedness.leafConnected_ring
+#print axioms LeafConnectedness.tetra_or_ring
+#print axioms LeafConnectedness.twenty_iff
 #print axioms LeafConnectedness.hamiltonConnected_iff
 #print axioms LeafConnectedness.hasCover_iff
 #print axioms LeafConnectedness.LeafConnected.weaklyLeafConnected_pred
